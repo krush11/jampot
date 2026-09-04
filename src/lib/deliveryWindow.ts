@@ -4,8 +4,7 @@
  * Mon–Sat: 6:45 PM → 2:00 AM
  */
 
-export const isWithinDeliveryWindow = (): boolean => {
-  const now = new Date();
+export const isWithinDeliveryWindow = (now: Date = new Date()): boolean => {
   const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
   const currentTimeInMinutes = now.getHours() * 60 + now.getMinutes();
 

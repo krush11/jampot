@@ -45,6 +45,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
   const [upiRef, setUpiRef] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [scheduleBase] = useState(() => Date.now());
 
   const deliveryFee = mode === "delivery" ? DELIVERY_FEE : 0;
   const gst = Math.round(subtotal * GST_RATE);
@@ -58,28 +59,31 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
   // Prefill saved details once a customer's profile loads.
   useEffect(() => {
     if (!user) return;
-    setDetails((d) => {
-      const next = { ...d };
-      if (!next.email) next.email = profile?.email || user.email || "";
-      if (!next.name && profile?.full_name) next.name = profile.full_name;
-      if (!next.mobile && profile?.mobile) next.mobile = profile.mobile;
-      if (!next.hostel && profile?.hostel) {
-        if (HOSTELS.includes(profile.hostel)) next.hostel = profile.hostel;
-        else { next.hostel = "Other"; next.customHostel = profile.hostel; }
-      }
-      return next;
-    });
+    const timer = window.setTimeout(() => {
+      setDetails((d) => {
+        const next = { ...d };
+        if (!next.email) next.email = profile?.email || user.email || "";
+        if (!next.name && profile?.full_name) next.name = profile.full_name;
+        if (!next.mobile && profile?.mobile) next.mobile = profile.mobile;
+        if (!next.hostel && profile?.hostel) {
+          if (HOSTELS.includes(profile.hostel)) next.hostel = profile.hostel;
+          else { next.hostel = "Other"; next.customHostel = profile.hostel; }
+        }
+        return next;
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [user, profile]);
 
   const hostelName = details.hostel === "Other" ? details.customHostel : details.hostel;
   const modeLabel = MODES.find((m) => m.id === mode)!.label;
 
   const minSchedule = useMemo(() => {
-    const d = new Date(Date.now() + 30 * 60 * 1000); // at least 30 min out
+    const d = new Date(scheduleBase + 30 * 60 * 1000); // at least 30 min out
     d.setSeconds(0, 0);
     const tz = d.getTimezoneOffset() * 60000;
     return new Date(d.getTime() - tz).toISOString().slice(0, 16);
-  }, []);
+  }, [scheduleBase]);
 
   const proceedToPay = () => {
     if (!details.name.trim() || details.mobile.length < 10) {

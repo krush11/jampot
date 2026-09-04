@@ -196,6 +196,7 @@ const OwnerConsole: React.FC = () => {
   const [editorOpen, setEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [clock, setClock] = useState(() => Date.now());
 
   const checkAccess = useCallback(async (sessionUser: User | null) => {
     if (!sessionUser) {
@@ -284,7 +285,16 @@ const OwnerConsole: React.FC = () => {
     }
   }, [loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, role, toast]);
 
-  useEffect(() => { if (role) loadAll(); }, [role, loadAll]);
+  useEffect(() => {
+    if (!role) return;
+    const timer = window.setTimeout(() => void loadAll(), 0);
+    return () => window.clearTimeout(timer);
+  }, [role, loadAll]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!role) return;
@@ -318,13 +328,13 @@ const OwnerConsole: React.FC = () => {
   );
 
   const liveOrders = useMemo(
-    () => pendingOrders.filter((order) => isReleasedToKitchen(order.scheduled_for, Date.now())),
-    [pendingOrders],
+    () => pendingOrders.filter((order) => isReleasedToKitchen(order.scheduled_for, clock)),
+    [clock, pendingOrders],
   );
 
   const upcomingOrders = useMemo(
-    () => pendingOrders.filter((order) => !isReleasedToKitchen(order.scheduled_for, Date.now())),
-    [pendingOrders],
+    () => pendingOrders.filter((order) => !isReleasedToKitchen(order.scheduled_for, clock)),
+    [clock, pendingOrders],
   );
 
   const filteredPayments = useMemo(() => {

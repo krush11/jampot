@@ -41,7 +41,7 @@ const IndexContent: React.FC = () => {
   const [dbDeliveryOpen, setDbDeliveryOpen] = useState<boolean | null>(null);
   const [adminOverride, setAdminOverride] = useState(false);
   const [dineInOnly, setDineInOnly] = useState(false);
-  const [isDeliveryOpen, setIsDeliveryOpen] = useState(false);
+  const [clock, setClock] = useState(() => new Date());
   const [isDeliveryLoading, setIsDeliveryLoading] = useState(true);
   const [dbMenuItems, setDbMenuItems] = useState<MenuItem[]>([]);
   const [isMenuLoading, setIsMenuLoading] = useState(true);
@@ -96,12 +96,17 @@ const IndexContent: React.FC = () => {
     };
   }, []);
 
-  /* ---------------- Recompute final delivery ---------------- */
+  /* ---------------- Keep time-based opening status current ---------------- */
   useEffect(() => {
-    if (dbDeliveryOpen === null) return;
+    const timer = window.setInterval(() => setClock(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const isDeliveryOpen = useMemo(() => {
+    if (dbDeliveryOpen === null) return false;
     const bypassCheck = import.meta.env.DEV || new URLSearchParams(window.location.search).has("delivery");
-    setIsDeliveryOpen(bypassCheck || (dbDeliveryOpen && (adminOverride || isWithinDeliveryWindow())));
-  }, [dbDeliveryOpen, adminOverride]);
+    return bypassCheck || (dbDeliveryOpen && (adminOverride || isWithinDeliveryWindow(clock)));
+  }, [adminOverride, clock, dbDeliveryOpen]);
 
   useEffect(() => {
     const fetchMenu = async () => {
