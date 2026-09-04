@@ -1,0 +1,315 @@
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=Hanken+Grotesque:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Café Jampot — cream, plum & gold (matches brand design) */
+        --background: 40 26% 92%;
+        --foreground: 24 14% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 24 14% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 24 14% 11%;
+        /* Plum */
+        --primary: 286 41% 29%;
+        --primary-foreground: 36 43% 92%;
+        /* Soft warm surface */
+        --secondary: 44 38% 95%;
+        --secondary-foreground: 24 16% 18%;
+        --muted: 40 22% 90%;
+        --muted-foreground: 30 9% 50%;
+        /* Gold accent from the lid */
+        --accent: 37 60% 41%;
+        --accent-foreground: 24 30% 14%;
+        --destructive: 9 59% 47%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 40 14% 84%;
+        --input: 40 14% 84%;
+        --ring: 286 41% 29%;
+        --radius: 1rem;
+        /* Deep-plum brand surface (footer) */
+        --brand: 286 47% 14%;
+        --brand-foreground: 36 43% 92%;
+        /* Custom Jampot tokens */
+        --jampot-purple: 286 41% 29%;
+        --jampot-yellow: 44 71% 62%;
+        --jampot-gold: 37 60% 41%;
+        --veg: 140 42% 39%;
+        --nonveg: 9 59% 47%;
+        --sage: 140 25% 45%;
+        --terracotta: 15 70% 50%;
+        /* Gradients */
+        --gradient-hero: linear-gradient(150deg, hsl(286 41% 29%) 0%, hsl(286 47% 14%) 100%);
+        --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(44 38% 97%) 100%);
+        --gradient-warm: linear-gradient(135deg, hsl(44 71% 66%) 0%, hsl(37 60% 46%) 100%);
+        /* Shadows */
+        --shadow-soft: 0 4px 20px -4px hsl(24 30% 11% / 0.1);
+        --shadow-card: 0 1px 2px hsl(24 30% 11% / 0.04), 0 22px 48px -30px hsl(24 30% 11% / 0.26);
+        --shadow-elevated: 0 24px 60px -16px hsl(24 30% 11% / 0.26);
+        --sidebar-background: 0 0% 98%;
+        --sidebar-foreground: 240 5.3% 26.1%;
+        --sidebar-primary: 280 45% 35%;
+        --sidebar-primary-foreground: 0 0% 98%;
+        --sidebar-accent: 280 10% 95%;
+        --sidebar-accent-foreground: 280 30% 20%;
+        --sidebar-border: 280 15% 88%;
+        --sidebar-ring: 280 45% 35%;
+    }
+
+    .dark {
+        --background: 33 22% 7%;
+        --foreground: 38 26% 91%;
+        --card: 30 19% 11%;
+        --card-foreground: 38 26% 91%;
+        --popover: 30 19% 11%;
+        --popover-foreground: 38 26% 91%;
+        /* Lightened plum for dark mode (matches design) */
+        --primary: 286 25% 57%;
+        --primary-foreground: 282 30% 8%;
+        --secondary: 33 19% 13%;
+        --secondary-foreground: 38 26% 91%;
+        --muted: 30 14% 16%;
+        --muted-foreground: 33 8% 56%;
+        --accent: 44 64% 59%;
+        --accent-foreground: 282 30% 8%;
+        --destructive: 9 70% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 34 14% 17%;
+        --input: 34 14% 19%;
+        --ring: 286 25% 57%;
+        /* Dark mode tokens */
+        --jampot-purple: 286 25% 57%;
+        --jampot-yellow: 44 64% 59%;
+        --jampot-gold: 44 64% 59%;
+        --veg: 140 42% 59%;
+        --nonveg: 9 70% 67%;
+        --brand: 282 35% 9%;
+        --sidebar-background: 33 22% 9%;
+        --sidebar-foreground: 45 30% 95%;
+        --sidebar-primary: 280 50% 65%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 280 15% 18%;
+        --sidebar-accent-foreground: 45 30% 95%;
+        --sidebar-border: 280 15% 22%;
+        --sidebar-ring: 280 50% 65%;
+    }
+}
+
+@layer base {
+    :root {
+        --ease-premium: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+        font-family: 'Hanken Grotesque', system-ui, sans-serif;
+    }
+
+    /* Even, premium number rhythm for prices and totals */
+    .menu-card,
+    .tnum {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Visible, on-brand keyboard focus everywhere */
+    :focus-visible {
+        outline: 2px solid hsl(var(--ring));
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+        letter-spacing: -0.02em;
+    }
+}
+
+@layer components {
+    .cafe-container {
+        @apply max-w-7xl mx-auto px-4;
+    }
+
+    .menu-card {
+        @apply bg-card rounded-2xl p-5 transition-all duration-300 border border-border/50;
+        transition-timing-function: var(--ease-premium);
+        box-shadow: 0 1px 2px hsl(282 30% 18% / 0.04), 0 8px 24px -10px hsl(282 35% 18% / 0.12);
+        background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.6) 100%);
+    }
+
+    .menu-card:hover {
+        box-shadow: 0 4px 12px hsl(282 30% 18% / 0.08), 0 14px 34px hsl(282 30% 18% / 0.16);
+        transform: translateY(-4px);
+        border-color: hsl(var(--primary) / 0.35);
+    }
+
+    .category-pill {
+        @apply px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border border-border;
+    }
+
+    .category-pill-active {
+        @apply bg-primary text-primary-foreground border-primary;
+        box-shadow: 0 6px 16px hsl(var(--primary) / 0.3);
+    }
+
+    .category-pill-inactive {
+        @apply bg-card text-muted-foreground border-border hover:text-foreground;
+    }
+
+    .category-pill-inactive:hover {
+        box-shadow: var(--shadow-soft);
+        transform: translateY(-1px);
+        border-color: hsl(var(--foreground) / 0.18);
+    }
+
+    .category-scroll {
+        scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .surface-brand {
+        background: hsl(var(--brand));
+        color: hsl(var(--brand-foreground));
+    }
+
+    .cart-badge {
+        @apply absolute -top-2 -right-2 w-5 h-5 rounded-full bg-accent text-accent-foreground text-xs font-bold flex items-center justify-center;
+        animation: pop 0.3s ease-out;
+        box-shadow: 0 2px 6px hsl(45 95% 55% / 0.4);
+    }
+
+    .hero-section {
+        background: var(--gradient-hero);
+    }
+
+    .floating-cart {
+        box-shadow: 0 -4px 20px hsl(280 30% 20% / 0.1), 0 8px 32px hsl(280 30% 20% / 0.2);
+    }
+
+    .veg-badge {
+        @apply w-4 h-4 border-2 flex items-center justify-center rounded text-[10px] flex-shrink-0;
+    }
+
+    .veg-badge-veg {
+        @apply border-emerald-600 text-emerald-600 bg-emerald-50;
+    }
+
+    .veg-badge-nonveg {
+        @apply border-red-600 text-red-600 bg-red-50;
+    }
+
+    .section-header {
+        @apply font-display text-2xl md:text-3xl font-semibold text-foreground flex items-center gap-3;
+        letter-spacing: -0.02em;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.4s ease-out;
+    }
+
+    .animate-pop {
+        animation: pop 0.3s ease-out;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(0);
+    }
+
+    70% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes jpfloat { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-30px) rotate(6deg)} }
+@keyframes jpdrift { 0%,100%{transform:translate(0,0) rotate(0deg)} 33%{transform:translate(26px,-22px) rotate(8deg)} 66%{transform:translate(-18px,16px) rotate(-6deg)} }
+@keyframes jpdrift2 { 0%,100%{transform:translate(0,0) rotate(0deg)} 50%{transform:translate(-30px,24px) rotate(-10deg)} }
+@keyframes jpbob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+@keyframes jpspin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+@keyframes jampot-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.3;
+        transform: scale(0.88);
+    }
+}
+
+
+/* Hide Lovable badge */
+
+#lovable-badge {
+    display: none !important;
+}

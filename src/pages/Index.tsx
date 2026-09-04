@@ -1,0 +1,500 @@
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { CartProvider } from "@/context/CartContext";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import ChefsPicks from "@/components/ChefsPicks";
+import CategoryGrid from "@/components/CategoryGrid";
+import AboutStory from "@/components/AboutStory";
+import CategoryFilter from "@/components/CategoryFilter";
+import MenuExperienceToggle from "@/components/MenuExperienceToggle";
+import jampotLogo from '@/assets/jampot-logo.png';
+import MenuSection from "@/components/MenuSection";
+import SearchBar from "@/components/SearchBar";
+import VegFilter, { VegFilterType } from "@/components/VegFilter";
+import FloatingCart from "@/components/FloatingCart";
+import CartSheet from "@/components/CartSheet";
+import TrustStrip from "@/components/TrustStrip";
+import Footer from "@/components/Footer";
+import {
+  categories,
+  menuItems,
+  isCurrentMenu,
+  isBistroCategory,
+  itemMatchesExperience,
+  MenuItem,
+  MenuExperience,
+} from "@/data/menuData";
+
+import { fuzzyMatch } from "@/lib/fuzzySearch";
+import { isWithinDeliveryWindow } from "@/lib/deliveryWindow";
+import { supabase } from "@/integrations/supabase/client";
+
+const IndexContent: React.FC = () => {
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [vegFilter, setVegFilter] = useState<VegFilterType>("all");
+  const [menuExperience, setMenuExperience] = useState<MenuExperience>("jampot");
+  const [stockStatus, setStockStatus] = useState<{ [key: string]: boolean }>({});
+
+  // Delivery state
+  const [dbDeliveryOpen, setDbDeliveryOpen] = useState<boolean | null>(null);
+  const [adminOverride, setAdminOverride] = useState(false);
+  const [dineInOnly, setDineInOnly] = useState(false);
+  const [isDeliveryOpen, setIsDeliveryOpen] = useState(false);
+  const [isDeliveryLoading, setIsDeliveryLoading] = useState(true);
+  const [dbMenuItems, setDbMenuItems] = useState<MenuItem[]>([]);
+  const [isMenuLoading, setIsMenuLoading] = useState(true);
+
+  /* ---------------- Fetch delivery flag ---------------- */
+  useEffect(() => {
+    const fetchDeliveryStatus = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("delivery_settings")
+          .select("is_open, admin_override, dine_in_only")
+          .limit(1)
+          .maybeSingle();
+
+        if (error) {
+          console.error("Failed to fetch delivery status:", error);
+          setDbDeliveryOpen(false);
+          setAdminOverride(false);
+          setDineInOnly(false);
+        } else {
+          setDbDeliveryOpen(data?.is_open ?? false);
+          setAdminOverride(data?.admin_override ?? false);
+          setDineInOnly(data?.dine_in_only ?? false);
+        }
+      } finally {
+        setIsDeliveryLoading(false);
+      }
+    };
+
+    fetchDeliveryStatus();
+
+    const channel = supabase
+      .channel("delivery-status")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "delivery_settings" },
+        (payload) => {
+          const newData = payload.new as {
+            is_open: boolean;
+            admin_override: boolean;
+            dine_in_only: boolean;
+          };
+          setDbDeliveryOpen(newData?.is_open ?? false);
+          setAdminOverride(newData?.admin_override ?? false);
+          setDineInOnly(newData?.dine_in_only ?? false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  /* ---------------- Recompute final delivery ---------------- */
+  useEffect(() => {
+    if (dbDeliveryOpen === null) return;
+    const bypassCheck = import.meta.env.DEV || new URLSearchParams(window.location.search).has("delivery");
+    setIsDeliveryOpen(bypassCheck || (dbDeliveryOpen && (adminOverride || isWithinDeliveryWindow())));
+  }, [dbDeliveryOpen, adminOverride]);
+
+  useEffect(() => {
+    const fetchMenu = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("menu_items")
+          .select("*")
+          .eq("is_available", true);
+
+        if (error) throw error;
+
+        // Map database naming to the local menu shape. Until the matching
+        // database migration is deployed, use the checked-in PDF menu so the
+        // new menu can be reviewed locally without mutating production data.
+        const mappedItems: MenuItem[] = (data || []).map(item => ({
+          ...menuItems.find((localItem) => localItem.id === item.id),
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          priceSmall: item.price_small,
+          priceLarge: item.price_large,
+          category: item.category,
+          isVeg: item.is_veg,
+          hasVariants: !!(item.price_small || item.price_large),
+        }));
+
+        setDbMenuItems(isCurrentMenu(mappedItems) ? mappedItems : menuItems);
+      } catch (err) {
+        console.error("Error fetching menu:", err);
+        setDbMenuItems(menuItems);
+      } finally {
+        setIsMenuLoading(false);
+      }
+    };
+
+    fetchMenu();
+  }, []);
+
+  /* ---------------- Fetch stock status ---------------- */
+  useEffect(() => {
+    const fetchStockStatus = async () => {
+      const { data } = await supabase
+        .from("stock_status")
+        .select("item_id, is_available");
+
+      if (data) {
+        const status: { [key: string]: boolean } = {};
+        data.forEach((item: { item_id: string; is_available: boolean }) => {
+          status[item.item_id] = item.is_available;
+        });
+        setStockStatus(status);
+      }
+    };
+
+    fetchStockStatus();
+
+    const channel = supabase
+      .channel("stock-status")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "stock_status" },
+        (payload) => {
+          if (
+            payload.eventType === "INSERT" ||
+            payload.eventType === "UPDATE"
+          ) {
+            const newData = payload.new as {
+              item_id: string;
+              is_available: boolean;
+            };
+            setStockStatus((prev) => ({
+              ...prev,
+              [newData.item_id]: newData.is_available,
+            }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  /* ---------------- Menu filtering logic ---------------- */
+  const availableItems = useMemo(() => {
+    return dbMenuItems.filter((item) => stockStatus[item.id] !== false);
+  }, [dbMenuItems, stockStatus]);
+
+  const experienceCategories = useMemo(
+    () =>
+      categories.filter(
+        (category) =>
+          category.id === "all" ||
+          (menuExperience === "bistro"
+            ? isBistroCategory(category.id)
+            : !isBistroCategory(category.id)),
+      ),
+    [menuExperience],
+  );
+
+  const experienceItems = useMemo(
+    () => availableItems.filter((item) => itemMatchesExperience(item, menuExperience)),
+    [availableItems, menuExperience],
+  );
+
+  // A few crowd-pleasers for the "Chef's picks" row.
+  const featuredItems = useMemo(() => {
+    const prefs = ["affogato", "brownie with ice cream", "momo", "pasta", "maggi", "fries", "burger", "sandwich"];
+    const picked: MenuItem[] = [];
+    for (const kw of prefs) {
+      const m = experienceItems.find((i) => i.name.toLowerCase().includes(kw) && !picked.includes(i));
+      if (m) picked.push(m);
+      if (picked.length >= 4) break;
+    }
+    for (const i of experienceItems) {
+      if (picked.length >= 4) break;
+      if (!picked.includes(i)) picked.push(i);
+    }
+    return picked.slice(0, 4);
+  }, [experienceItems]);
+
+  // Category cards with live counts for "Everything we make".
+  const categoryCards = useMemo(
+    () =>
+      experienceCategories
+        .filter((c) => c.id !== "all")
+        .map((c) => ({ id: c.id, name: c.name, count: experienceItems.filter((i) => i.category === c.id).length }))
+        .filter((c) => c.count > 0),
+    [experienceCategories, experienceItems],
+  );
+
+  const handleExperienceChange = (experience: MenuExperience) => {
+    setMenuExperience(experience);
+    setSelectedCategory("all");
+    setSearchQuery("");
+    setVegFilter("all");
+  };
+
+  const handleCategoryJump = (id: string) => {
+    setSelectedCategory(id);
+    setTimeout(() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" }), 50);
+  };
+
+  const applyVegFilter = useCallback((items: MenuItem[]) => {
+    if (vegFilter === "all") return items;
+    if (vegFilter === "veg") return items.filter((item) => item.isVeg);
+    return items.filter((item) => !item.isVeg);
+  }, [vegFilter]);
+
+  const cachedCategoryItems = useMemo(() => {
+    const cache: { [key: string]: MenuItem[] } = {};
+    experienceCategories.forEach((category) => {
+      if (category.id !== "all") {
+        const categoryItems = experienceItems.filter(
+          (item) => item.category === category.id
+        );
+        cache[category.id] = applyVegFilter(categoryItems);
+      }
+    });
+    return cache;
+  }, [applyVegFilter, experienceCategories, experienceItems]);
+
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    let items =
+      selectedCategory === "all"
+        ? experienceItems
+        : experienceItems.filter((item) => item.category === selectedCategory);
+
+    if (query) {
+      items = items.filter((item) => fuzzyMatch(item.name, query));
+    }
+
+    return applyVegFilter(items);
+  }, [applyVegFilter, searchQuery, selectedCategory, experienceItems]);
+
+  const allCategoryItems = useMemo(() => {
+    if (!searchQuery.trim()) return null;
+
+    const grouped: { [key: string]: MenuItem[] } = {};
+    const query = searchQuery.toLowerCase().trim();
+
+    experienceItems.forEach((item) => {
+      if (fuzzyMatch(item.name, query)) {
+        if (!grouped[item.category]) {
+          grouped[item.category] = [];
+        }
+        grouped[item.category].push(item);
+      }
+    });
+
+    Object.keys(grouped).forEach((category) => {
+      grouped[category] = applyVegFilter(grouped[category]);
+      if (grouped[category].length === 0) {
+        delete grouped[category];
+      }
+    });
+
+    return grouped;
+  }, [applyVegFilter, searchQuery, experienceItems]);
+
+  const showAllResults =
+    searchQuery.trim() && Object.keys(allCategoryItems || {}).length > 0;
+
+  /* ---------------- Render ---------------- */
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+
+      <a
+        href="#menu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to menu
+      </a>
+
+      {/* Jampot pulsing loader */}
+      {isDeliveryLoading && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: "#faf7f2" }}
+        >
+          <div
+            style={{
+              width: 120,
+              height: 120,
+              borderRadius: 28,
+              background: "#1a0d05",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              animation: "jampot-pulse 1.4s ease-in-out infinite",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+            }}
+          >
+            <img
+              src={jampotLogo}
+              alt="Loading"
+              style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 16 }}
+            />
+          </div>
+          <style>{`@keyframes jampot-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.28;transform:scale(0.84)} }`}</style>
+        </div>
+      )}
+
+      <Header isOpen={isDeliveryOpen} dineInOnly={dineInOnly} onOpenCart={() => setIsCartOpen(true)} />
+
+      {!isDeliveryLoading && <Hero isOpen={isDeliveryOpen} dineInOnly={dineInOnly} />}
+
+      {!isDeliveryLoading && isDeliveryOpen && (
+        <MenuExperienceToggle value={menuExperience} onChange={handleExperienceChange} />
+      )}
+
+      {!isDeliveryLoading && isDeliveryOpen && !searchQuery.trim() && selectedCategory === "all" && (
+        <>
+          <ChefsPicks
+            items={featuredItems}
+            eyebrow={menuExperience === "bistro" ? "Bistro favourites" : "Chef's picks"}
+            title={menuExperience === "bistro" ? "A perfect little pick-me-up." : "What we'd order first."}
+          />
+          <CategoryGrid
+            categories={categoryCards}
+            onSelect={handleCategoryJump}
+            eyebrow={menuExperience === "bistro" ? "The bistro counter" : "The Jampot menu"}
+            title={menuExperience === "bistro" ? "Coffee, then something sweet." : "Everything we make."}
+          />
+        </>
+      )}
+
+      {!isDeliveryLoading && isDeliveryOpen && (
+        <>
+          <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row gap-3 items-center">
+              <div className="flex-1 w-full">
+                <SearchBar
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Search menu items..."
+                />
+              </div>
+              <VegFilter value={vegFilter} onChange={setVegFilter} />
+            </div>
+          </div>
+
+          <CategoryFilter
+            categories={experienceCategories}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+        </>
+      )}
+
+      <main id="menu" className="flex-1 pb-24 scroll-mt-4">
+        {!isDeliveryLoading && !isDeliveryOpen ? (
+          /* CLOSED STATE */
+          <div className="flex flex-col items-center justify-center px-6 py-14">
+            <div className="w-full max-w-md rounded-3xl border border-border/60 bg-card p-8 text-center shadow-[var(--shadow-card)]">
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/50 text-4xl">
+                {dineInOnly ? "🍽️" : "🌙"}
+              </div>
+              {dineInOnly ? (
+                <>
+                  <h2 className="font-display text-2xl font-semibold text-foreground">
+                    Dine-in is open!
+                  </h2>
+                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                    We're not delivering right now, but the café is buzzing. Come visit us on
+                    campus and enjoy your favourites fresh off the counter.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-display text-2xl font-semibold text-foreground">
+                    We're closed for now
+                  </h2>
+                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                    Your favourite café is taking a short break. Drop by a little later to place
+                    your order.
+                  </p>
+                </>
+              )}
+              <div className="mt-6 border-t border-border/60 pt-5">
+                <p className="font-display text-lg text-primary">Bon Appétit ❤️</p>
+                <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
+                  Café Jampot · XLRI Campus
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : !isDeliveryLoading && isDeliveryOpen ? (
+          /* OPEN STATE */
+          showAllResults && allCategoryItems ? (
+            Object.entries(allCategoryItems).map(([categoryId, items]) => (
+              <MenuSection
+                key={categoryId}
+                categoryId={categoryId}
+                items={items}
+                searchQuery={searchQuery}
+              />
+            ))
+          ) : !searchQuery.trim() ? (
+            selectedCategory === "all" ? (
+              experienceCategories
+                .filter((cat) => cat.id !== "all")
+                .map((category) => {
+                  const items = cachedCategoryItems[category.id] || [];
+                  return items.length > 0 ? (
+                    <MenuSection
+                      key={category.id}
+                      categoryId={category.id}
+                      items={items}
+                    />
+                  ) : null;
+                })
+            ) : (
+              (() => {
+                const items = cachedCategoryItems[selectedCategory] || [];
+                return items.length > 0 ? (
+                  <MenuSection
+                    categoryId={selectedCategory}
+                    items={items}
+                  />
+                ) : null;
+              })()
+            )
+          ) : (
+            <MenuSection
+              categoryId={selectedCategory}
+              items={filteredItems}
+              searchQuery={searchQuery}
+            />
+          )
+        ) : null}
+      </main>
+
+      {!isDeliveryLoading && <AboutStory />}
+      {!isDeliveryLoading && <TrustStrip />}
+      <Footer />
+
+      {!isDeliveryLoading && isDeliveryOpen && (
+        <FloatingCart onViewCart={() => setIsCartOpen(true)} />
+      )}
+      <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+    </div>
+  );
+};
+
+const Index: React.FC = () => {
+  return (
+    <CartProvider>
+      <IndexContent />
+    </CartProvider>
+  );
+};
+
+export default Index;

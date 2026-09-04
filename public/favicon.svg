@@ -1,0 +1,15 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Café Jampot">
+  <rect width="100" height="100" rx="24" fill="#2A1533"/>
+  <g transform="translate(17,8) scale(0.66)">
+    <path d="M18,18 C18,31 27,40 50,40 C73,40 82,31 82,18 C82,13 18,13 18,18 Z" fill="#D89F2E"/>
+    <ellipse cx="50" cy="17" rx="33" ry="11" fill="#E8B848"/>
+    <path d="M40,22 q10,-7 20,0" stroke="#7A5A1E" stroke-width="2" fill="none"/>
+    <circle cx="50" cy="22" r="2.4" fill="#7A5A1E"/>
+    <path d="M22,46 C22,42 78,42 78,46 L78,54 C90,60 90,96 78,104 C68,114 32,114 22,104 C10,96 10,60 22,54 Z" fill="#FAF4EA" stroke="#E0D3BE" stroke-width="1"/>
+    <circle cx="50" cy="73" r="15" fill="#4A235A"/>
+    <circle cx="38" cy="68" r="6" fill="#4A235A"/>
+    <circle cx="62" cy="68" r="6" fill="#4A235A"/>
+    <rect x="47" y="73" width="6" height="26" rx="2" fill="#4A235A"/>
+    <path d="M50,99 q-11,5 -17,1 M50,99 q11,5 17,1" stroke="#4A235A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
