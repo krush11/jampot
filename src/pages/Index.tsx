@@ -10,7 +10,7 @@ import MenuExperienceToggle from "@/components/MenuExperienceToggle";
 import jampotLogo from '@/assets/jampot-logo.png';
 import MenuSection from "@/components/MenuSection";
 import SearchBar from "@/components/SearchBar";
-import VegFilter, { VegFilterType } from "@/components/VegFilter";
+import type { VegFilterType } from "@/components/VegFilter";
 import FloatingCart from "@/components/FloatingCart";
 import CartSheet from "@/components/CartSheet";
 import TrustStrip from "@/components/TrustStrip";
@@ -393,15 +393,12 @@ const IndexContent: React.FC = () => {
         <>
           {/* Not sticky: it used to stick at top-0 beneath the header and category bar, hiding it. */}
           <div className="bg-background border-b border-border px-4 py-3">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row gap-3 items-center">
-              <div className="flex-1 w-full">
-                <SearchBar
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  placeholder="Search menu items..."
-                />
-              </div>
-              <VegFilter value={vegFilter} onChange={setVegFilter} />
+            <div className="max-w-7xl mx-auto">
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search menu items..."
+              />
             </div>
           </div>
 
@@ -409,6 +406,8 @@ const IndexContent: React.FC = () => {
             categories={experienceCategories}
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
+            vegFilter={vegFilter}
+            onVegFilterChange={setVegFilter}
           />
         </>
       )}
