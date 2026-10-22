@@ -1,373 +1,626 @@
 export type Json =
-    | string
-    | number
-    | boolean
-    | null
-    | { [key: string]: Json | undefined }
-    | Json[]
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
-    // Allows to automatically instantiate createClient with right options
-    // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-    __InternalSupabase: {
-        PostgrestVersion: "14.1"
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.15"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
     }
-    public: {
-        Tables: {
-            advertisements: {
-                Row: {
-                    active: boolean
-                    created_at: string
-                    display_order: number
-                    id: string
-                    image_url: string
-                    link_url: string | null
-                }
-                Insert: {
-                    active?: boolean
-                    created_at?: string
-                    display_order?: number
-                    id?: string
-                    image_url: string
-                    link_url?: string | null
-                }
-                Update: {
-                    active?: boolean
-                    created_at?: string
-                    display_order?: number
-                    id?: string
-                    image_url?: string
-                    link_url?: string | null
-                }
-                Relationships: []
-            }
-            delivery_settings: {
-                Row: {
-                    admin_override: boolean
-                    dine_in_only: boolean
-                    id: string
-                    is_open: boolean
-                    updated_at: string
-                    updated_by: string | null
-                }
-                Insert: {
-                    admin_override?: boolean
-                    dine_in_only?: boolean
-                    id?: string
-                    is_open?: boolean
-                    updated_at?: string
-                    updated_by?: string | null
-                }
-                Update: {
-                    admin_override?: boolean
-                    dine_in_only?: boolean
-                    id?: string
-                    is_open?: boolean
-                    updated_at?: string
-                    updated_by?: string | null
-                }
-                Relationships: []
-            }
-            feedback: {
-                Row: {
-                    category: string
-                    created_at: string
-                    feedback_text: string
-                    id: string
-                }
-                Insert: {
-                    category: string
-                    created_at?: string
-                    feedback_text: string
-                    id?: string
-                }
-                Update: {
-                    category?: string
-                    created_at?: string
-                    feedback_text?: string
-                    id?: string
-                }
-                Relationships: []
-            }
-            menu_items: {
-                Row: {
-                    category: string
-                    created_at: string
-                    id: string
-                    is_available: boolean
-                    is_veg: boolean
-                    name: string
-                    price: number
-                    price_large: number | null
-                    price_small: number | null
-                }
-                Insert: {
-                    category: string
-                    created_at?: string
-                    id?: string
-                    is_available?: boolean
-                    is_veg?: boolean
-                    name: string
-                    price: number
-                    price_large?: number | null
-                    price_small?: number | null
-                }
-                Update: {
-                    category?: string
-                    created_at?: string
-                    id?: string
-                    is_available?: boolean
-                    is_veg?: boolean
-                    name?: string
-                    price?: number
-                    price_large?: number | null
-                    price_small?: number | null
-                }
-                Relationships: []
-            }
-            profiles: {
-                Row: {
-                    created_at: string
-                    current_streak: number
-                    email: string | null
-                    full_name: string | null
-                    hostel: string | null
-                    id: string
-                    last_order_date: string | null
-                    longest_streak: number
-                    mobile: string | null
-                    points: number
-                    total_orders: number
-                    total_spent: number
-                    updated_at: string
-                }
-                Insert: {
-                    created_at?: string
-                    current_streak?: number
-                    email?: string | null
-                    full_name?: string | null
-                    hostel?: string | null
-                    id: string
-                    last_order_date?: string | null
-                    longest_streak?: number
-                    mobile?: string | null
-                    points?: number
-                    total_orders?: number
-                    total_spent?: number
-                    updated_at?: string
-                }
-                Update: {
-                    created_at?: string
-                    current_streak?: number
-                    email?: string | null
-                    full_name?: string | null
-                    hostel?: string | null
-                    id?: string
-                    last_order_date?: string | null
-                    longest_streak?: number
-                    mobile?: string | null
-                    points?: number
-                    total_orders?: number
-                    total_spent?: number
-                    updated_at?: string
-                }
-                Relationships: []
-            }
-            orders: {
-                Row: {
-                    created_at: string
-                    customer_email: string | null
-                    customer_mobile: string
-                    customer_name: string
-                    customer_note: string | null
-                    delivery_fee: number
-                    gst: number
-                    hostel_name: string
-                    id: string
-                    items: Json
-                    kitchen_eta: number | null
-                    order_mode: string
-                    payment_method: string | null
-                    payment_ref: string | null
-                    payment_status: string
-                    payment_verified_at: string | null
-                    payment_verified_by: string | null
-                    scheduled_for: string | null
-                    status: string
-                    status_updated_at: string
-                    subtotal: number
-                    total_amount: number
-                    updated_at: string
-                    user_id: string | null
-                }
-                Insert: {
-                    created_at?: string
-                    customer_email?: string | null
-                    customer_mobile: string
-                    customer_name: string
-                    customer_note?: string | null
-                    delivery_fee?: number
-                    gst?: number
-                    hostel_name: string
-                    id?: string
-                    items: Json
-                    kitchen_eta?: number | null
-                    order_mode?: string
-                    payment_method?: string | null
-                    payment_ref?: string | null
-                    payment_status?: string
-                    payment_verified_at?: string | null
-                    payment_verified_by?: string | null
-                    scheduled_for?: string | null
-                    status?: string
-                    status_updated_at?: string
-                    subtotal: number
-                    total_amount: number
-                    updated_at?: string
-                    user_id?: string | null
-                }
-                Update: {
-                    created_at?: string
-                    customer_email?: string | null
-                    customer_mobile?: string
-                    customer_name?: string
-                    customer_note?: string | null
-                    delivery_fee?: number
-                    gst?: number
-                    hostel_name?: string
-                    id?: string
-                    items?: Json
-                    kitchen_eta?: number | null
-                    order_mode?: string
-                    payment_method?: string | null
-                    payment_ref?: string | null
-                    payment_status?: string
-                    payment_verified_at?: string | null
-                    payment_verified_by?: string | null
-                    scheduled_for?: string | null
-                    status?: string
-                    status_updated_at?: string
-                    subtotal?: number
-                    total_amount?: number
-                    updated_at?: string
-                    user_id?: string | null
-                }
-                Relationships: []
-            }
-            stock_status: {
-                Row: {
-                    id: string
-                    is_available: boolean
-                    item_id: string
-                    item_name: string
-                    updated_at: string
-                    updated_by: string | null
-                }
-                Insert: {
-                    id?: string
-                    is_available?: boolean
-                    item_id: string
-                    item_name: string
-                    updated_at?: string
-                    updated_by?: string | null
-                }
-                Update: {
-                    id?: string
-                    is_available?: boolean
-                    item_id?: string
-                    item_name?: string
-                    updated_at?: string
-                    updated_by?: string | null
-                }
-                Relationships: []
-            }
-            user_roles: {
-                Row: {
-                    created_at: string
-                    id: string
-                    role: Database["public"]["Enums"]["app_role"]
-                    user_id: string
-                }
-                Insert: {
-                    created_at?: string
-                    id?: string
-                    role: Database["public"]["Enums"]["app_role"]
-                    user_id: string
-                }
-                Update: {
-                    created_at?: string
-                    id?: string
-                    role?: Database["public"]["Enums"]["app_role"]
-                    user_id?: string
-                }
-                Relationships: []
-            }
-        }
-        Views: {
-            [_ in never]: never
-        }
-        Functions: {
-            get_all_users_with_roles: {
-                Args: never
-                Returns: {
-                    created_at: string
-                    email: string
-                    role: Database["public"]["Enums"]["app_role"]
-                    user_id: string
-                }[]
-            }
-            get_pending_users: {
-                Args: never
-                Returns: {
-                    created_at: string
-                    email: string
-                    user_id: string
-                }[]
-            }
-            has_role: {
-                Args: {
-                    _role: Database["public"]["Enums"]["app_role"]
-                    _user_id: string
-                }
-                Returns: boolean
-            }
-            place_order: {
-                Args: {
-                    p_customer_email?: string | null
-                    p_customer_mobile: string
-                    p_customer_name: string
-                    p_customer_note?: string | null
-                    p_hostel_name?: string | null
-                    p_items: Json
-                    p_kitchen_eta?: number | null
-                    p_order_mode?: string
-                    p_payment_method?: string
-                    p_payment_ref?: string | null
-                    p_scheduled_for?: string | null
-                }
-                Returns: {
-                    delivery_fee: number
-                    gst: number
-                    order_id: string
-                    subtotal: number
-                    total_amount: number
-                }[]
-            }
-            set_user_role: {
-                Args: {
-                    p_role?: Database["public"]["Enums"]["app_role"] | null
-                    p_user_id: string
-                }
-                Returns: undefined
-            }
-        }
-        Enums: {
-            app_role: "admin" | "staff"
-        }
-        CompositeTypes: {
-            [_ in never]: never
-        }
+    Views: {
+      [_ in never]: never
     }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      delivery_settings: {
+        Row: {
+          admin_override: boolean
+          dine_in_only: boolean
+          id: string
+          is_open: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          admin_override?: boolean
+          dine_in_only?: boolean
+          id?: string
+          is_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_override?: boolean
+          dine_in_only?: boolean
+          id?: string
+          is_open?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      menu_items: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          is_available: boolean
+          is_veg: boolean
+          name: string
+          price: number
+          price_large: number | null
+          price_small: number | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          name: string
+          price?: number
+          price_large?: number | null
+          price_small?: number | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          name?: string
+          price?: number
+          price_large?: number | null
+          price_small?: number | null
+        }
+        Relationships: []
+      }
+      merch_order_items: {
+        Row: {
+          allocated: boolean
+          id: string
+          is_preorder: boolean
+          order_id: string
+          product_id: string | null
+          product_name: string
+          promised_arrival: string | null
+          quantity: number
+          unit_price: number
+          variant_id: string | null
+          variant_label: string
+        }
+        Insert: {
+          allocated?: boolean
+          id?: string
+          is_preorder?: boolean
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          promised_arrival?: string | null
+          quantity: number
+          unit_price: number
+          variant_id?: string | null
+          variant_label: string
+        }
+        Update: {
+          allocated?: boolean
+          id?: string
+          is_preorder?: boolean
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          promised_arrival?: string | null
+          quantity?: number
+          unit_price?: number
+          variant_id?: string | null
+          variant_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merch_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "merch_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merch_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merch_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_sku_overview"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "merch_order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "merch_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merch_orders: {
+        Row: {
+          created_at: string
+          customer_email: string | null
+          customer_mobile: string
+          customer_name: string
+          customer_note: string | null
+          id: string
+          payment_method: string
+          payment_ref: string | null
+          payment_status: string
+          payment_verified_at: string | null
+          payment_verified_by: string | null
+          reserved_until: string
+          status: string
+          status_updated_at: string
+          total_amount: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_email?: string | null
+          customer_mobile: string
+          customer_name: string
+          customer_note?: string | null
+          id?: string
+          payment_method?: string
+          payment_ref?: string | null
+          payment_status?: string
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
+          reserved_until: string
+          status?: string
+          status_updated_at?: string
+          total_amount?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string | null
+          customer_mobile?: string
+          customer_name?: string
+          customer_note?: string | null
+          id?: string
+          payment_method?: string
+          payment_ref?: string | null
+          payment_status?: string
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
+          reserved_until?: string
+          status?: string
+          status_updated_at?: string
+          total_amount?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      merch_products: {
+        Row: {
+          allow_preorder: boolean
+          arrival_note: string | null
+          base_price: number
+          created_at: string
+          description: string | null
+          expected_arrival: string | null
+          id: string
+          image_paths: string[]
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          allow_preorder?: boolean
+          arrival_note?: string | null
+          base_price: number
+          created_at?: string
+          description?: string | null
+          expected_arrival?: string | null
+          id?: string
+          image_paths?: string[]
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          allow_preorder?: boolean
+          arrival_note?: string | null
+          base_price?: number
+          created_at?: string
+          description?: string | null
+          expected_arrival?: string | null
+          id?: string
+          image_paths?: string[]
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      merch_variants: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          label: string
+          price_override: number | null
+          product_id: string
+          sort_order: number
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label: string
+          price_override?: number | null
+          product_id: string
+          sort_order?: number
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          label?: string
+          price_override?: number | null
+          product_id?: string
+          sort_order?: number
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merch_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merch_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_sku_overview"
+            referencedColumns: ["product_id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          customer_email: string | null
+          customer_mobile: string
+          customer_name: string
+          customer_note: string | null
+          delivery_fee: number
+          gst: number
+          hostel_name: string
+          id: string
+          items: Json
+          kitchen_eta: number | null
+          order_mode: string
+          payment_method: string | null
+          payment_ref: string | null
+          payment_status: string
+          payment_verified_at: string | null
+          payment_verified_by: string | null
+          scheduled_for: string | null
+          status: string
+          status_updated_at: string
+          subtotal: number
+          total_amount: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_email?: string | null
+          customer_mobile: string
+          customer_name: string
+          customer_note?: string | null
+          delivery_fee?: number
+          gst?: number
+          hostel_name: string
+          id?: string
+          items: Json
+          kitchen_eta?: number | null
+          order_mode?: string
+          payment_method?: string | null
+          payment_ref?: string | null
+          payment_status?: string
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
+          scheduled_for?: string | null
+          status?: string
+          status_updated_at?: string
+          subtotal?: number
+          total_amount: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string | null
+          customer_mobile?: string
+          customer_name?: string
+          customer_note?: string | null
+          delivery_fee?: number
+          gst?: number
+          hostel_name?: string
+          id?: string
+          items?: Json
+          kitchen_eta?: number | null
+          order_mode?: string
+          payment_method?: string | null
+          payment_ref?: string | null
+          payment_status?: string
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
+          scheduled_for?: string | null
+          status?: string
+          status_updated_at?: string
+          subtotal?: number
+          total_amount?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          hostel: string | null
+          id: string
+          mobile: string | null
+          total_orders: number
+          total_spent: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          hostel?: string | null
+          id: string
+          mobile?: string | null
+          total_orders?: number
+          total_spent?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          hostel?: string | null
+          id?: string
+          mobile?: string | null
+          total_orders?: number
+          total_spent?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      stock_status: {
+        Row: {
+          id: string
+          is_available: boolean
+          item_id: string
+          item_name: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          is_available?: boolean
+          item_id: string
+          item_name: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          is_available?: boolean
+          item_id?: string
+          item_name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      merch_sku_overview: {
+        Row: {
+          allow_preorder: boolean | null
+          arrival_note: string | null
+          base_price: number | null
+          cover_path: string | null
+          expected_arrival: string | null
+          is_active: boolean | null
+          name: string | null
+          on_hand: number | null
+          preorders_owed: number | null
+          product_id: string | null
+          reserved: number | null
+          slug: string | null
+          sold: number | null
+          variants: Json | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      expire_stale_merch_orders: { Args: never; Returns: number }
+      get_all_users_with_roles: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
+      get_pending_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          user_id: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_merch_staff: { Args: never; Returns: boolean }
+      merch_allocate_preorders: {
+        Args: { p_variant_id: string }
+        Returns: undefined
+      }
+      place_merch_order: {
+        Args: {
+          p_customer_email: string
+          p_customer_mobile: string
+          p_customer_name: string
+          p_customer_note: string
+          p_items: Json
+        }
+        Returns: {
+          has_preorder: boolean
+          order_id: string
+          reserved_until: string
+          total_amount: number
+        }[]
+      }
+      place_order: {
+        Args: {
+          p_customer_email?: string
+          p_customer_mobile: string
+          p_customer_name: string
+          p_customer_note?: string
+          p_hostel_name?: string
+          p_items: Json
+          p_kitchen_eta?: number
+          p_order_mode?: string
+          p_payment_method?: string
+          p_payment_ref?: string
+          p_scheduled_for?: string
+        }
+        Returns: {
+          delivery_fee: number
+          gst: number
+          order_id: string
+          subtotal: number
+          total_amount: number
+        }[]
+      }
+      receive_merch_stock: {
+        Args: { p_quantity: number; p_variant_id: string }
+        Returns: number
+      }
+      set_merch_arrival: {
+        Args: {
+          p_expected_arrival: string
+          p_note?: string
+          p_product_id: string
+        }
+        Returns: undefined
+      }
+      set_user_role: {
+        Args: {
+          p_role?: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      submit_merch_payment: {
+        Args: { p_mobile: string; p_order_id: string; p_payment_ref?: string }
+        Returns: {
+          payment_status: string
+          status: string
+        }[]
+      }
+    }
+    Enums: {
+      app_role: "admin" | "staff"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
@@ -375,122 +628,125 @@ type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
-    DefaultSchemaTableNameOrOptions extends
+  DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals
 }
-    ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-            Row: infer R
-        }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
     ? R
     : never
-    : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
         DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
         DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-            Row: infer R
-        }
-    ? R
-    : never
+        Row: infer R
+      }
+      ? R
+      : never
     : never
 
 export type TablesInsert<
-    DefaultSchemaTableNameOrOptions extends
+  DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
-    ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-        Insert: infer I
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-    : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
-    }
-    ? I
-    : never
+      }
+      ? I
+      : never
     : never
 
 export type TablesUpdate<
-    DefaultSchemaTableNameOrOptions extends
+  DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-    TableName extends DefaultSchemaTableNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
-    ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-        Update: infer U
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-    : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
-    }
-    ? U
-    : never
+      }
+      ? U
+      : never
     : never
 
 export type Enums<
-    DefaultSchemaEnumNameOrOptions extends
+  DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-    EnumName extends DefaultSchemaEnumNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
-    ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-    : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
-    PublicCompositeTypeNameOrOptions extends
+  PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-    CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-        schema: keyof DatabaseWithoutInternals
-    }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
-    ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-    : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
-    public: {
-        Enums: {
-            app_role: ["admin", "staff"],
-        },
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      app_role: ["admin", "staff"],
     },
+  },
 } as const
