@@ -7,9 +7,10 @@ interface MenuSectionProps {
   categoryId: string;
   items: MenuItemType[];
   searchQuery?: string;
+  canOrder?: boolean;
 }
 
-const MenuSection: React.FC<MenuSectionProps> = memo(({ categoryId, items, searchQuery }) => {
+const MenuSection: React.FC<MenuSectionProps> = memo(({ categoryId, items, searchQuery, canOrder = true }) => {
   const category = categories.find(c => c.id === categoryId);
   const isCoffee = categoryId === 'coffee';
   const isDesserts = categoryId === 'desserts';
@@ -56,19 +57,20 @@ const MenuSection: React.FC<MenuSectionProps> = memo(({ categoryId, items, searc
             )}
           </div>
           <span className="text-sm text-muted-foreground hidden sm:block">
-            {items.length} items
+            {items.length} {items.length === 1 ? 'item' : 'items'}
           </span>
         </div>
         <div className="grid gap-4 sm:gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
           {items.map((item, index) => (
             <motion.div
               key={item.id}
+              className="h-full"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.04, ease: [0.32, 0.72, 0, 1] }}
             >
-              <MenuItem item={item} featured={isSpecial} />
+              <MenuItem item={item} featured={isSpecial} canOrder={canOrder} />
             </motion.div>
           ))}
         </div>

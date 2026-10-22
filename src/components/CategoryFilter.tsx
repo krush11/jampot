@@ -17,8 +17,8 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   };
 
   return (
-    <div className="sticky top-[68px] sm:top-[68px] z-30 bg-background/95 backdrop-blur-md border-b border-border py-3 px-4 shadow-sm">
-      <div className="category-scroll mx-auto flex max-w-7xl flex-nowrap justify-start gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+    <div className="sticky top-[65px] z-30 bg-background/95 backdrop-blur-md border-b border-border py-2 sm:py-3 px-4 shadow-sm">
+      <div className="category-scroll mx-auto flex max-w-7xl flex-nowrap justify-start gap-2 overflow-x-auto sm:flex-wrap sm:justify-center sm:overflow-visible">
         {categories.map((category) => (
           <button
             key={category.id}

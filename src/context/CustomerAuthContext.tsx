@@ -11,9 +11,6 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type Profile = Tables<"profiles">;
 
-/** Loyalty points earned per ₹100 spent. */
-export const POINTS_PER_100 = 4;
-
 interface CustomerAuthValue {
   user: User | null;
   profile: Profile | null;

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { CartProvider } from "@/context/CartContext";
+import { CartProvider, useCart } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import ChefsPicks from "@/components/ChefsPicks";
@@ -30,6 +30,7 @@ import { isWithinDeliveryWindow } from "@/lib/deliveryWindow";
 import { supabase } from "@/integrations/supabase/client";
 
 const IndexContent: React.FC = () => {
+  const { totalItems: cartCount } = useCart();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,6 +97,14 @@ const IndexContent: React.FC = () => {
     };
   }, []);
 
+  /* ---------------- Honour /#menu links arriving from other pages ---------------- */
+  useEffect(() => {
+    // Wait for both fetches: Chef's Picks and the category grid mount after the
+    // menu loads and would otherwise push #menu down after we've scrolled.
+    if (isDeliveryLoading || isMenuLoading || window.location.hash !== "#menu") return;
+    document.getElementById("menu")?.scrollIntoView();
+  }, [isDeliveryLoading, isMenuLoading]);
+
   /* ---------------- Keep time-based opening status current ---------------- */
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 60_000);
@@ -104,7 +113,10 @@ const IndexContent: React.FC = () => {
 
   const isDeliveryOpen = useMemo(() => {
     if (dbDeliveryOpen === null) return false;
-    const bypassCheck = import.meta.env.DEV || new URLSearchParams(window.location.search).has("delivery");
+    const params = new URLSearchParams(window.location.search);
+    // Dev-only: ?closed previews the closed state, which DEV otherwise bypasses.
+    if (import.meta.env.DEV && params.has("closed")) return false;
+    const bypassCheck = import.meta.env.DEV || params.has("delivery");
     return bypassCheck || (dbDeliveryOpen && (adminOverride || isWithinDeliveryWindow(clock)));
   }, [adminOverride, clock, dbDeliveryOpen]);
 
@@ -352,18 +364,19 @@ const IndexContent: React.FC = () => {
         </div>
       )}
 
-      <Header isOpen={isDeliveryOpen} dineInOnly={dineInOnly} onOpenCart={() => setIsCartOpen(true)} />
+      <Header isOpen={isDeliveryOpen} dineInOnly={dineInOnly} onOpenCart={() => setIsCartOpen(true)} cartCount={cartCount} />
 
       {!isDeliveryLoading && <Hero isOpen={isDeliveryOpen} dineInOnly={dineInOnly} />}
 
-      {!isDeliveryLoading && isDeliveryOpen && (
+      {!isDeliveryLoading && (
         <MenuExperienceToggle value={menuExperience} onChange={handleExperienceChange} />
       )}
 
-      {!isDeliveryLoading && isDeliveryOpen && !searchQuery.trim() && selectedCategory === "all" && (
+      {!isDeliveryLoading && !searchQuery.trim() && selectedCategory === "all" && (
         <>
           <ChefsPicks
             items={featuredItems}
+            canOrder={isDeliveryOpen}
             eyebrow={menuExperience === "bistro" ? "Bistro favourites" : "Chef's picks"}
             title={menuExperience === "bistro" ? "A perfect little pick-me-up." : "What we'd order first."}
           />
@@ -376,9 +389,10 @@ const IndexContent: React.FC = () => {
         </>
       )}
 
-      {!isDeliveryLoading && isDeliveryOpen && (
+      {!isDeliveryLoading && (
         <>
-          <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3">
+          {/* Not sticky: it used to stick at top-0 beneath the header and category bar, hiding it. */}
+          <div className="bg-background border-b border-border px-4 py-3">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row gap-3 items-center">
               <div className="flex-1 w-full">
                 <SearchBar
@@ -399,45 +413,27 @@ const IndexContent: React.FC = () => {
         </>
       )}
 
-      <main id="menu" className="flex-1 pb-24 scroll-mt-4">
-        {!isDeliveryLoading && !isDeliveryOpen ? (
-          /* CLOSED STATE */
-          <div className="flex flex-col items-center justify-center px-6 py-14">
-            <div className="w-full max-w-md rounded-3xl border border-border/60 bg-card p-8 text-center shadow-[var(--shadow-card)]">
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/50 text-4xl">
+      <main id="menu" className="flex-1 pb-24 scroll-mt-20">
+        {!isDeliveryLoading && !isDeliveryOpen && (
+          <div className="px-4 pt-6" role="status">
+            <div className="mx-auto flex max-w-6xl items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 shadow-[var(--shadow-card)] sm:items-center">
+              <div className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-secondary/50 text-2xl">
                 {dineInOnly ? "🍽️" : "🌙"}
               </div>
-              {dineInOnly ? (
-                <>
-                  <h2 className="font-display text-2xl font-semibold text-foreground">
-                    Dine-in is open!
-                  </h2>
-                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                    We're not delivering right now, but the café is buzzing. Come visit us on
-                    campus and enjoy your favourites fresh off the counter.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="font-display text-2xl font-semibold text-foreground">
-                    We're closed for now
-                  </h2>
-                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                    Your favourite café is taking a short break. Drop by a little later to place
-                    your order.
-                  </p>
-                </>
-              )}
-              <div className="mt-6 border-t border-border/60 pt-5">
-                <p className="font-display text-lg text-primary">Bon Appétit ❤️</p>
-                <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-                  Café Jampot · XLRI Campus
+              <div>
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  {dineInOnly ? "Dine-in is open — online ordering is paused" : "We're closed for now"}
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {dineInOnly
+                    ? "We're not delivering right now, but the café is buzzing. Browse the menu below and come visit us on campus."
+                    : "Have a look at the menu below. Online ordering opens again when we're back."}
                 </p>
               </div>
             </div>
           </div>
-        ) : !isDeliveryLoading && isDeliveryOpen ? (
-          /* OPEN STATE */
+        )}
+        {!isDeliveryLoading ? (
           showAllResults && allCategoryItems ? (
             Object.entries(allCategoryItems).map(([categoryId, items]) => (
               <MenuSection
@@ -445,6 +441,7 @@ const IndexContent: React.FC = () => {
                 categoryId={categoryId}
                 items={items}
                 searchQuery={searchQuery}
+                canOrder={isDeliveryOpen}
               />
             ))
           ) : !searchQuery.trim() ? (
@@ -458,6 +455,7 @@ const IndexContent: React.FC = () => {
                       key={category.id}
                       categoryId={category.id}
                       items={items}
+                      canOrder={isDeliveryOpen}
                     />
                   ) : null;
                 })
@@ -468,6 +466,7 @@ const IndexContent: React.FC = () => {
                   <MenuSection
                     categoryId={selectedCategory}
                     items={items}
+                    canOrder={isDeliveryOpen}
                   />
                 ) : null;
               })()
@@ -477,6 +476,7 @@ const IndexContent: React.FC = () => {
               categoryId={selectedCategory}
               items={filteredItems}
               searchQuery={searchQuery}
+              canOrder={isDeliveryOpen}
             />
           )
         ) : null}
@@ -489,7 +489,7 @@ const IndexContent: React.FC = () => {
       {!isDeliveryLoading && isDeliveryOpen && (
         <FloatingCart onViewCart={() => setIsCartOpen(true)} />
       )}
-      <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} orderingOpen={isDeliveryOpen} />
     </div>
   );
 };

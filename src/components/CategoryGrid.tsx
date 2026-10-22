@@ -49,7 +49,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({
             </div>
             <div className="mt-auto">
               <span className="block text-[16px] font-semibold leading-tight">{c.name}</span>
-              <span className="mt-1 block text-[13px] text-muted-foreground">{c.count} items</span>
+              <span className="mt-1 block text-[13px] text-muted-foreground">{c.count} {c.count === 1 ? 'item' : 'items'}</span>
             </div>
           </motion.button>
         ))}

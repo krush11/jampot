@@ -31,7 +31,7 @@ const MenuExperienceToggle: React.FC<MenuExperienceToggleProps> = ({ value, onCh
   <section className="border-y border-border/70 bg-card/55 px-4 py-6" aria-labelledby="menu-experience-title">
     <div className="mx-auto flex max-w-4xl flex-col items-center gap-4 sm:flex-row sm:justify-between">
       <div className="text-center sm:text-left">
-        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-muted-foreground">
           Choose your menu
         </p>
         <h2 id="menu-experience-title" className="mt-1 font-display text-xl font-bold tracking-tight sm:text-2xl">
@@ -66,7 +66,7 @@ const MenuExperienceToggle: React.FC<MenuExperienceToggleProps> = ({ value, onCh
               </span>
               <span className="min-w-0">
                 <span className="block font-display text-base font-bold leading-tight">{choice.name}</span>
-                <span className={`mt-0.5 block text-[11px] leading-tight ${selected ? "opacity-80" : "text-muted-foreground"}`}>
+                <span className={`mt-0.5 block text-xs leading-tight ${selected ? "opacity-80" : "text-muted-foreground"}`}>
                   {choice.description}
                 </span>
               </span>

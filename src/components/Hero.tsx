@@ -21,7 +21,7 @@ const scrollToMenu = () => {
 };
 
 /** Decorative jar mark used as a floating background shape. */
-const JarShape: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+export const JarShape: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   <svg viewBox="0 0 40 44" {...props}>
     <rect x="6.5" y="14" width="27" height="26" rx="10" fill="currentColor" />
     <path d="M6 12.5 C6 8 12 5 20 5 C28 5 34 8 34 12.5 C34 15.5 6 15.5 6 12.5 Z" fill="currentColor" />
@@ -43,7 +43,7 @@ const Hero: React.FC<HeroProps> = ({ isOpen, dineInOnly }) => {
         <JarShape className="absolute -right-8 top-2 h-[360px] w-[330px] text-primary opacity-[0.06]" style={{ animation: "jpfloat 9s ease-in-out infinite" }} />
         <div className="absolute right-[24%] top-[6%] h-28 w-28 rounded-full bg-primary opacity-[0.05]" style={{ animation: "jpdrift 16s ease-in-out infinite" }} />
         <div className="absolute -left-12 -bottom-8 h-52 w-52 rounded-full bg-[hsl(var(--jampot-yellow))] opacity-[0.10]" style={{ animation: "jpdrift2 19s ease-in-out infinite" }} />
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="hsl(var(--jampot-yellow))" className="absolute left-[8%] top-[30%] opacity-20" style={{ animation: "jpspin 26s linear infinite" }}>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="hsl(var(--jampot-yellow))" className="absolute left-[8%] top-[30%] hidden opacity-20 md:block" style={{ animation: "jpspin 26s linear infinite" }}>
           <path d="M12 2l2.4 6.9L21 9.3l-5.4 4.2L17.7 21 12 16.9 6.3 21l2.1-7.5L3 9.3l6.6-.4z" />
         </svg>
       </div>

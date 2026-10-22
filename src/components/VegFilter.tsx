@@ -11,11 +11,11 @@ interface VegFilterProps {
 
 const VegFilter: React.FC<VegFilterProps> = ({ value, onChange }) => {
   return (
-    <div className="flex items-center gap-0.5 bg-muted/80 backdrop-blur-sm rounded-xl p-1 shadow-inner">
+    <div className="flex w-full items-center gap-0.5 bg-muted/80 backdrop-blur-sm rounded-xl p-1 shadow-inner sm:w-auto">
       <button
         onClick={() => onChange('all')}
         className={cn(
-          "px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-200",
+          "min-h-10 flex-1 justify-center px-3.5 py-2 rounded-lg text-xs font-semibold sm:flex-none transition-all duration-200",
           value === 'all'
             ? "bg-primary text-primary-foreground shadow-md"
             : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -26,26 +26,26 @@ const VegFilter: React.FC<VegFilterProps> = ({ value, onChange }) => {
       <button
         onClick={() => onChange('veg')}
         className={cn(
-          "flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-200",
+          "flex items-center gap-1.5 min-h-10 flex-1 justify-center px-3.5 py-2 rounded-lg text-xs font-semibold sm:flex-none transition-all duration-200",
           value === 'veg'
             ? "bg-emerald-600 text-white shadow-md"
             : "text-muted-foreground hover:text-foreground hover:bg-muted"
         )}
       >
         <Leaf className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">Veg</span>
+        <span>Veg</span>
       </button>
       <button
         onClick={() => onChange('non-veg')}
         className={cn(
-          "flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-200",
+          "flex items-center gap-1.5 min-h-10 flex-1 justify-center px-3.5 py-2 rounded-lg text-xs font-semibold sm:flex-none transition-all duration-200",
           value === 'non-veg'
             ? "bg-red-600 text-white shadow-md"
             : "text-muted-foreground hover:text-foreground hover:bg-muted"
         )}
       >
         <Drumstick className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">Non-Veg</span>
+        <span>Non-Veg</span>
       </button>
     </div>
   );

@@ -8,12 +8,14 @@ interface ChefsPicksProps {
   items: MenuItemType[];
   eyebrow?: string;
   title?: string;
+  canOrder?: boolean;
 }
 
 const ChefsPicks: React.FC<ChefsPicksProps> = ({
   items,
   eyebrow = "Chef's picks",
   title = "What we'd order first.",
+  canOrder = true,
 }) => {
   if (items.length === 0) return null;
 
@@ -26,7 +28,7 @@ const ChefsPicks: React.FC<ChefsPicksProps> = ({
         </div>
         <button
           onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}
-          className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
+          className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary"
         >
           See full menu <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </button>
@@ -41,7 +43,7 @@ const ChefsPicks: React.FC<ChefsPicksProps> = ({
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05, ease: [0.32, 0.72, 0, 1] }}
           >
-            <MenuItem item={item} />
+            <MenuItem item={item} canOrder={canOrder} />
           </motion.div>
         ))}
       </div>

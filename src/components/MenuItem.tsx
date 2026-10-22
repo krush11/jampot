@@ -13,9 +13,11 @@ import {
 interface MenuItemProps {
   item: MenuItemType;
   featured?: boolean;
+  /** False while the café is closed: the card stays visible but cannot be ordered. */
+  canOrder?: boolean;
 }
 
-const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
+const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrder = true }) => {
   const { items, addItem, updateQuantity } = useCart();
   const [variantDialogOpen, setVariantDialogOpen] = useState(false);
 
@@ -27,7 +29,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
       return (
         <button
           onClick={() => addItem({ ...item, id: cartItemId, price: displayPrice })}
-          className="flex-none rounded-full border border-primary bg-transparent px-4 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="flex-none min-h-10 rounded-full border border-primary bg-transparent px-5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           Add
         </button>
@@ -35,9 +37,9 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
     }
     return (
       <span className="flex flex-none items-center gap-0.5 rounded-full bg-primary p-1 text-primary-foreground">
-        <button onClick={() => updateQuantity(cartItemId, quantity - 1)} className="grid h-6 w-6 place-items-center rounded-full text-lg leading-none" aria-label="Decrease">−</button>
+        <button onClick={() => updateQuantity(cartItemId, quantity - 1)} className="grid h-8 w-8 place-items-center rounded-full text-lg leading-none" aria-label="Decrease">−</button>
         <span className="min-w-[16px] text-center text-[13px] font-bold tnum">{quantity}</span>
-        <button onClick={() => addItem({ ...item, id: cartItemId, price: displayPrice })} className="grid h-6 w-6 place-items-center rounded-full text-lg leading-none" aria-label="Increase">+</button>
+        <button onClick={() => addItem({ ...item, id: cartItemId, price: displayPrice })} className="grid h-8 w-8 place-items-center rounded-full text-lg leading-none" aria-label="Increase">+</button>
       </span>
     );
   };
@@ -56,7 +58,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
   return (
     <>
       <article
-        className={`menu-card group flex min-h-[150px] flex-col gap-3.5 ${
+        className={`menu-card group flex h-full min-h-[150px] flex-col gap-3.5 ${
           featured
             ? "border-primary/20 bg-background/90 shadow-[0_18px_50px_-32px_hsl(var(--primary)/0.75)]"
             : ""
@@ -83,20 +85,22 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
               <span className="text-[15px] font-bold tnum text-foreground">
                 Starts @ ₹{item.priceSmall ?? item.priceLarge}
               </span>
+              {canOrder && (
               <button
                 type="button"
                 onClick={() => setVariantDialogOpen(true)}
-                className="flex-none rounded-full border border-primary bg-transparent px-4 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="flex-none min-h-10 rounded-full border border-primary bg-transparent px-5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 Add
               </button>
+              )}
             </>
           ) : (
             <>
               <span className="text-[19px] font-bold tnum">
                 {item.priceLabel ?? `₹${item.price}`}
               </span>
-              {item.orderable === false ? (
+              {!canOrder ? null : item.orderable === false ? (
                 <span className="rounded-full bg-muted px-3 py-2 text-[12px] font-semibold text-muted-foreground">
                   At counter
                 </span>
@@ -108,7 +112,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false }) => {
         </div>
       </article>
 
-      {item.hasVariants && (
+      {item.hasVariants && canOrder && (
         <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
           <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/15 p-6">
             <DialogHeader className="pr-8 text-left">

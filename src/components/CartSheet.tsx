@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus, Minus, ShoppingBag, Send, CheckCircle2, ArrowLeft,
   Smartphone, Loader2, Clock, Bike, Store, UtensilsCrossed,
@@ -32,7 +32,7 @@ const MODES: { id: Mode; label: string; sub: string; icon: React.ElementType }[]
   { id: "delivery", label: "Delivery", sub: `On campus · ₹${DELIVERY_FEE}`, icon: Bike },
 ];
 
-const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
+const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?: boolean }> = ({ isOpen, onClose, orderingOpen = true }) => {
   const { items, updateQuantity, clearCart, totalPrice: subtotal } = useCart();
   const { user, profile, refreshProfile } = useCustomerAuth();
   const { toast } = useToast();
@@ -46,6 +46,8 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [scheduleBase] = useState(() => Date.now());
+  const [showErrors, setShowErrors] = useState(false);
+  const successTimer = useRef<number>();
 
   const deliveryFee = mode === "delivery" ? DELIVERY_FEE : 0;
   const gst = Math.round(subtotal * GST_RATE);
@@ -85,9 +87,15 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
     return new Date(d.getTime() - tz).toISOString().slice(0, 16);
   }, [scheduleBase]);
 
+  // The place_order function accepts 10-13 digits once punctuation is stripped.
+  const mobileDigits = details.mobile.replace(/\D/g, "");
+  const mobileValid = mobileDigits.length >= 10 && mobileDigits.length <= 13;
+  const nameValid = details.name.trim().length > 0;
+
   const proceedToPay = () => {
-    if (!details.name.trim() || details.mobile.length < 10) {
-      toast({ title: "Missing details", description: "Please add your name and mobile.", variant: "destructive" });
+    if (!nameValid || !mobileValid) {
+      setShowErrors(true);
+      toast({ title: "Check your details", description: "Please add your name and a valid mobile number.", variant: "destructive" });
       return;
     }
     if (mode === "delivery" && !hostelName.trim()) {
@@ -107,6 +115,17 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
   const openUpiApp = () => {
     if (!upiLink) return;
     window.location.href = upiLink;
+  };
+
+  const finishOrder = () => {
+    window.clearTimeout(successTimer.current);
+    clearCart();
+    setShowSuccess(false);
+    setIsSubmitting(false);
+    setStage("details");
+    setUpiRef("");
+    setShowErrors(false);
+    onClose();
   };
 
   const finalizeOrder = async (paymentMethod: "upi" | "counter") => {
@@ -159,14 +178,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
 
       if (user) refreshProfile();
       setShowSuccess(true);
-      setTimeout(() => {
-        clearCart();
-        setShowSuccess(false);
-        setIsSubmitting(false);
-        setStage("details");
-        setUpiRef("");
-        onClose();
-      }, 2200);
+      successTimer.current = window.setTimeout(finishOrder, 6000);
     } catch (err) {
       console.error("Database Error:", err);
       const description = err instanceof Error ? err.message : "Please try again in a moment.";
@@ -191,6 +203,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
               <p className="opacity-90">
                 {schedule === "later" ? "We'll have it ready at your time." : `Ready in about ${eta.etaMinutes} min.`} ❤️
               </p>
+              <Button variant="secondary" onClick={finishOrder} className="mt-8 min-w-32">Done</Button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -218,6 +231,11 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
                 </div>
               ) : (
                 <>
+                  {!orderingOpen && (
+                    <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                      We're not taking online orders right now. Your cart is saved, so come back when we reopen.
+                    </div>
+                  )}
                   <div className="space-y-3">
                     {items.map((item) => (
                       <div key={item.id} className="flex justify-between items-center bg-card p-3 rounded-lg border">
@@ -225,10 +243,10 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
                           <h4 className="text-sm font-medium truncate">{item.name}</h4>
                           <p className="text-xs text-primary font-bold tnum">₹{item.price * item.quantity}</p>
                         </div>
-                        <div className="flex items-center gap-2 bg-secondary rounded-md px-2 py-1">
-                          <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease"><Minus className="w-3 h-3" /></button>
+                        <div className="flex items-center bg-secondary rounded-md px-1 py-0.5">
+                          <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease" className="grid h-8 w-8 place-items-center"><Minus className="w-3.5 h-3.5" /></button>
                           <span className="text-xs font-bold w-4 text-center tnum">{item.quantity}</span>
-                          <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase"><Plus className="w-3 h-3" /></button>
+                          <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase" className="grid h-8 w-8 place-items-center"><Plus className="w-3.5 h-3.5" /></button>
                         </div>
                       </div>
                     ))}
@@ -248,7 +266,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
                         >
                           <Icon className={`h-5 w-5 ${mode === id ? "text-primary" : "text-muted-foreground"}`} />
                           <span className="text-xs font-semibold">{label}</span>
-                          <span className="text-[10px] text-muted-foreground leading-tight">{sub}</span>
+                          <span className="text-xs text-muted-foreground leading-tight">{sub}</span>
                         </button>
                       ))}
                     </div>
@@ -276,23 +294,43 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
                   <CustomerLogin onAuthed={(em) => setDetails((d) => ({ ...d, email: em }))} />
 
                   {/* Details */}
-                  <div className="space-y-3 border-t pt-4">
-                    <Input placeholder="Your name" value={details.name} onChange={(e) => setDetails({ ...details, name: e.target.value })} />
-                    <Input placeholder="Mobile number" type="tel" value={details.mobile} onChange={(e) => setDetails({ ...details, mobile: e.target.value })} />
-                    <Input placeholder="Email (optional)" type="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} />
+                  <div className="space-y-4 border-t pt-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cart-name">Name</Label>
+                      <Input id="cart-name" autoComplete="name" placeholder="Your name" value={details.name} aria-invalid={showErrors && !nameValid} aria-describedby={showErrors && !nameValid ? "cart-name-error" : undefined} onChange={(e) => setDetails({ ...details, name: e.target.value })} />
+                      {showErrors && !nameValid && <p id="cart-name-error" className="text-xs text-destructive">Please enter your name.</p>}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cart-mobile">Mobile number</Label>
+                      <Input id="cart-mobile" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile number" maxLength={16} value={details.mobile} aria-invalid={(showErrors || mobileDigits.length > 0) && !mobileValid} aria-describedby={(showErrors || mobileDigits.length >= 10) && !mobileValid ? "cart-mobile-error" : undefined} onChange={(e) => setDetails({ ...details, mobile: e.target.value.replace(/[^\d+\s-]/g, "") })} />
+                      {(showErrors || mobileDigits.length >= 10) && !mobileValid && <p id="cart-mobile-error" className="text-xs text-destructive">Enter a valid mobile number (10 digits).</p>}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cart-email">Email <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                      <Input id="cart-email" type="email" autoComplete="email" placeholder="you@example.com" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} />
+                    </div>
                     {mode === "delivery" && (
                       <>
-                        <select className="w-full p-2 rounded-md border bg-background" value={details.hostel} onChange={(e) => setDetails({ ...details, hostel: e.target.value })}>
-                          <option value="">Where on campus?</option>
-                          {HOSTELS.map((h) => <option key={h} value={h}>{h}</option>)}
-                          <option value="Other">Other</option>
-                        </select>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="cart-hostel">Hostel</Label>
+                          <select id="cart-hostel" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm" value={details.hostel} onChange={(e) => setDetails({ ...details, hostel: e.target.value })}>
+                            <option value="">Where on campus?</option>
+                            {HOSTELS.map((h) => <option key={h} value={h}>{h}</option>)}
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
                         {details.hostel === "Other" && (
-                          <Input placeholder="Enter your hostel name" value={details.customHostel} onChange={(e) => setDetails({ ...details, customHostel: e.target.value })} />
+                          <div className="space-y-1.5">
+                            <Label htmlFor="cart-hostel-other">Hostel name</Label>
+                            <Input id="cart-hostel-other" placeholder="Enter your hostel name" value={details.customHostel} onChange={(e) => setDetails({ ...details, customHostel: e.target.value })} />
+                          </div>
                         )}
                       </>
                     )}
-                    <Input placeholder="Note for the kitchen (optional)" value={details.note} onChange={(e) => setDetails({ ...details, note: e.target.value })} />
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cart-note">Note for the kitchen <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                      <Input id="cart-note" placeholder="Less spicy, no onions" value={details.note} onChange={(e) => setDetails({ ...details, note: e.target.value })} />
+                    </div>
                   </div>
                 </>
               )}
@@ -304,7 +342,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
                 <div className="flex justify-between text-sm"><span>GST (5%)</span><span>₹{gst}</span></div>
                 {deliveryFee > 0 && <div className="flex justify-between text-sm"><span>Delivery</span><span>₹{deliveryFee}</span></div>}
                 <div className="flex justify-between text-xl font-bold border-t pt-2"><span>Total</span><span className="text-primary">₹{finalTotal}</span></div>
-                <Button onClick={proceedToPay} className="w-full py-6 text-lg font-bold gap-2 mt-2"><Send className="w-5 h-5" /> Proceed to pay</Button>
+                <Button onClick={proceedToPay} disabled={!orderingOpen} className="w-full py-6 text-lg font-bold gap-2 mt-2"><Send className="w-5 h-5" /> Proceed to pay</Button>
               </div>
             )}
           </>
@@ -316,6 +354,21 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen,
               <p className="text-sm text-muted-foreground">{modeLabel}{schedule === "later" && scheduledFor ? ` · ${new Date(scheduledFor).toLocaleString()}` : ""}</p>
               <p className="text-4xl font-bold text-primary tnum">₹{finalTotal}</p>
               <p className="text-xs text-muted-foreground mt-1">to {CAFE_UPI_ID}</p>
+            </div>
+
+            <div className="rounded-xl border bg-card p-3 text-sm">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">
+                {details.name.trim()} · {details.mobile.trim()}{mode === "delivery" && hostelName.trim() ? ` · ${hostelName.trim()}` : ""}
+              </p>
+              <ul className="space-y-1">
+                {items.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-3">
+                    <span className="min-w-0 truncate">{item.name} × {item.quantity}</span>
+                    <span className="tnum">₹{item.price * item.quantity}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">Includes 5% GST{deliveryFee > 0 ? ` and ₹${deliveryFee} delivery` : ""}.</p>
             </div>
 
             {!IS_UPI_CONFIGURED ? (

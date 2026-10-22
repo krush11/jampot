@@ -23,7 +23,7 @@ const DOCS: Record<string, Doc> = {
         { list: [
           "Your name, email address, and mobile number",
           "Your delivery location on campus (hostel) when you choose delivery",
-          "Your order history and loyalty points",
+          "Your order history",
           "Payment confirmation details (e.g. a UPI reference) — we do not store your card or UPI credentials",
         ] },
       ] },
@@ -32,7 +32,6 @@ const DOCS: Record<string, Doc> = {
         { list: [
           "To prepare, confirm, and deliver your order",
           "To send you order updates and let you reorder faster",
-          "To run the loyalty points and streak programme",
           "To understand demand and improve our menu and service",
         ] },
       ] },
