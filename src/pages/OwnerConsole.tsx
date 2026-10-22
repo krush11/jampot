@@ -142,7 +142,7 @@ const titleForTab: Record<OwnerTab, { title: string; description: string }> = {
   jampot: { title: "Jampot menu", description: "Meals, munchies and regular beverages." },
   bistro: { title: "Bistro menu", description: "Coffee and desserts, managed separately." },
   merch: { title: "Merch & stock", description: "One row per product, sizes rolled up. Set one expected arrival date per SKU and record stock as it lands." },
-  merchOrders: { title: "Merch orders", description: "Confirm UPI payments, then hand over merch at the café. Pre-orders wait here until stock arrives." },
+  merchOrders: { title: "Merch orders", description: "Confirm UPI payments, then hand over merch at the café." },
   stock: { title: "Stock control", description: "Hide unavailable products instantly without deleting them." },
   payments: { title: "Payment verification", description: "Review UPI references and reconcile counter payments." },
   analytics: { title: "Sales analytics", description: "Revenue, customer and product performance." },

@@ -111,6 +111,6 @@ For updates, pull or copy the new code and run `./deploy/deploy.sh` again.
 - Merch: `/merch` lists products, a product page opens by its address, and the cart survives a refresh.
 - Merch: reserving an order drops the stock immediately, the pay screen counts down from 30 minutes, and "I've paid" moves the order to `paid_unverified` in **Merch Orders**.
 - Merch: an unpaid hold's stock returns within about a minute of expiring (confirms the `pg_cron` job is running).
-- Merch: receiving stock for a sold-out, pre-ordered size gives it to the oldest waiting pre-orders and marks those orders ready.
+- Merch: a sold-out size shows a "Show interest" form instead of Add to cart; submitting it raises the interest count shown in the admin Merch tab, and receiving stock puts the size back on sale.
 - Merch: an admin can upload photos and delete a variant; deleting one with open orders is refused with a clear message.
 - Supabase database backups and billing alerts are enabled.

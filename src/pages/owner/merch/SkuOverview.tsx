@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import InterestDialog from "@/pages/owner/merch/InterestDialog";
 import ProductEditor from "@/pages/owner/merch/ProductEditor";
 import {
   formatArrival,
@@ -116,7 +117,7 @@ const ArrivalControl: React.FC<{ sku: MerchSku; onSaved: () => Promise<void> }> 
 };
 
 /* ------------------------------------------------------------------ */
-/* "Stock arrived": add units; waiting pre-orders are fulfilled first.  */
+/* "Stock arrived": add units to a size.                                 */
 /* ------------------------------------------------------------------ */
 
 const ReceiveStockForm: React.FC<{
@@ -142,10 +143,7 @@ const ReceiveStockForm: React.FC<{
         if (error) throw error;
       }
       const units = entries.reduce((sum, entry) => sum + entry.quantity, 0);
-      toast({
-        title: `Recorded ${units} ${units === 1 ? "unit" : "units"}`,
-        description: "Waiting pre-orders were fulfilled oldest first.",
-      });
+      toast({ title: `Recorded ${units} ${units === 1 ? "unit" : "units"}` });
       onOpenChange(false);
       await onDone();
     } catch (error) {
@@ -161,7 +159,7 @@ const ReceiveStockForm: React.FC<{
       <DialogHeader>
         <DialogTitle>Receive stock</DialogTitle>
         <DialogDescription>
-          {product.name}: enter the units that arrived. Customers who pre-ordered get them first, oldest order first.
+          {product.name}: enter the units that arrived. They go straight on sale.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-3">
@@ -228,6 +226,7 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
   const [editing, setEditing] = useState<ProductWithVariants | null>(null);
   const [receiving, setReceiving] = useState<ProductWithVariants | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [interestFor, setInterestFor] = useState<{ id: string; name: string } | null>(null);
 
   const productsById = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
 
@@ -235,7 +234,7 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
     () => ({
       active: skus.filter((sku) => sku.is_active).length,
       onHand: skus.reduce((sum, sku) => sum + (sku.on_hand ?? 0), 0),
-      owed: skus.reduce((sum, sku) => sum + (sku.preorders_owed ?? 0), 0),
+      interested: skus.reduce((sum, sku) => sum + (sku.interested ?? 0), 0),
     }),
     [skus],
   );
@@ -263,7 +262,7 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
         {[
           { label: "SKUs", value: skus.length, hint: `${totals.active} visible in the shop` },
           { label: "Units on hand", value: totals.onHand, hint: "across all sizes and colours" },
-          { label: "Pre-orders owed", value: totals.owed, hint: "waiting for stock to arrive" },
+          { label: "People interested", value: totals.interested, hint: "asked for sold-out items" },
           { label: "Payments to verify", value: toVerify, hint: "see the Merch Orders tab" },
         ].map((card) => (
           <Card key={card.label}>
@@ -328,7 +327,6 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
                       <p className="truncate font-semibold">{sku.name}</p>
                       <p className="text-sm text-muted-foreground tnum">
                         {money(sku.base_price)}
-                        {sku.allow_preorder ? " · pre-orders on" : ""}
                       </p>
                       <Badge className={`mt-1.5 ${toneClass[status.tone]}`}>{status.label}</Badge>
                     </div>
@@ -351,6 +349,7 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
                           }`}
                         >
                           {chip.label} · {chip.stock}
+                          {chip.interest > 0 && <span className="ml-1 font-normal">· {chip.interest} interested</span>}
                         </span>
                       ))}
                     </div>
@@ -361,7 +360,19 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
                     <Metric label="On hand" value={sku.on_hand ?? 0} highlight />
                     <Metric label="Reserved" value={sku.reserved ?? 0} />
                     <Metric label="Sold" value={sku.sold ?? 0} />
-                    <Metric label="Owed" value={sku.preorders_owed ?? 0} />
+                    {(sku.interested ?? 0) > 0 && sku.product_id ? (
+                      <button
+                        type="button"
+                        onClick={() => setInterestFor({ id: sku.product_id as string, name: sku.name ?? "this product" })}
+                        className="min-w-0 rounded-md text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`${sku.interested} interested in ${sku.name}. View the list`}
+                      >
+                        <p className="text-xs text-muted-foreground">Interested</p>
+                        <p className="text-lg font-bold tnum text-primary">{sku.interested}</p>
+                      </button>
+                    ) : (
+                      <Metric label="Interested" value={0} />
+                    )}
                   </div>
 
                   {/* Keyed by the saved values so the inputs reset when the server copy changes. */}
@@ -395,6 +406,8 @@ const SkuOverview: React.FC<SkuOverviewProps> = ({ skus, products, role, toVerif
           })}
         </div>
       )}
+
+      <InterestDialog product={interestFor} role={role} onOpenChange={(open) => !open && setInterestFor(null)} onChanged={onChanged} />
 
       <ReceiveStockDialog
         product={receiving}

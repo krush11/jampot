@@ -6,13 +6,13 @@ Production-oriented Café Jampot ordering site with separate Jampot and Bistro m
 
 - `/` - customer ordering experience
 - `/auth` - staff/admin access request and login
-- `/merch` and `/merch/:slug` - merch shop: product grid, product pages and a reserve-then-pay UPI checkout (pickup at the café, pre-orders supported)
+- `/merch` and `/merch/:slug` - merch shop: product grid, product pages and a reserve-then-pay UPI checkout (pickup at the café; sold-out sizes collect "show interest" instead)
 - `/owner` - role-protected owner console
 - `/admin` and `/dashboard` - redirect to `/owner`
 
 The owner console contains Live Orders, Jampot Menu, Bistro Menu, Merch, Merch Orders, Stock, Payments, Analytics, Team and Settings. Staff can operate orders, stock, payments, merch orders and store status. Only admins can edit menus, add or edit merch and manage team roles.
 
-**Merch.** The Merch tab has one row per product (SKU) with its variants rolled up, a single optional expected-arrival date, a Receive stock action and the product editor (photos, sizes, per-size stock). Merch Orders is a payment-verification queue plus fulfilment (placed, awaiting arrival, ready, collected). Sold-out sizes can be pre-ordered with no limit and no arrival date; receiving stock gives it to waiting pre-orders oldest first.
+**Merch.** The Merch tab has one row per product (SKU) with its variants rolled up, a single optional expected-arrival date, a Receive stock action and the product editor (photos, sizes, per-size stock). Merch Orders is a payment-verification queue plus fulfilment (placed, ready, collected). There are no pre-orders: when a size is sold out, customers can leave their mobile number to show interest, and the Merch tab shows how many people are interested per product and per size, with their contact details.
 
 ## Local development
 

@@ -9,10 +9,8 @@ export interface MerchCartItem {
   variantLabel: string;
   unitPrice: number;
   quantity: number;
-  /** Cap when the item was added (units in stock, or 10 for a pre-order); the server re-checks at checkout. */
+  /** Cap when the item was added (units in stock); the server re-checks at checkout. */
   maxQuantity: number;
-  isPreorder: boolean;
-  expectedArrival: string | null;
   imagePath: string | null;
 }
 
@@ -23,9 +21,6 @@ export interface PendingMerchOrder {
   name: string;
   total: number;
   reservedUntil: string;
-  hasPreorder: boolean;
-  /** Latest promised arrival among its pre-order lines, if any. */
-  arrival: string | null;
 }
 
 interface MerchCartValue {
@@ -36,7 +31,6 @@ interface MerchCartValue {
   clear: () => void;
   totalItems: number;
   totalPrice: number;
-  hasPreorder: boolean;
   isOpen: boolean;
   setOpen: (open: boolean) => void;
   pending: PendingMerchOrder | null;
@@ -59,8 +53,7 @@ const isCartItem = (value: unknown): value is MerchCartItem => {
     typeof item.variantLabel === "string" &&
     typeof item.unitPrice === "number" &&
     typeof item.quantity === "number" &&
-    typeof item.maxQuantity === "number" &&
-    typeof item.isPreorder === "boolean"
+    typeof item.maxQuantity === "number"
   );
 };
 
@@ -102,8 +95,6 @@ const loadPending = (): PendingMerchOrder | null => {
       name: typeof value.name === "string" ? value.name : "",
       total: Number(value.total) || 0,
       reservedUntil: value.reservedUntil,
-      hasPreorder: Boolean(value.hasPreorder),
-      arrival: typeof value.arrival === "string" ? value.arrival : null,
     };
   } catch {
     return null;
@@ -140,7 +131,7 @@ export const MerchCartProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       update((current) => {
         const existing = current.find((line) => line.variantId === item.variantId);
         if (existing) {
-          // Refresh price, cap and pre-order state from the latest product data.
+          // Refresh price and cap from the latest product data.
           return current.map((line) =>
             line.variantId === item.variantId
               ? { ...line, ...item, quantity: clamp(line.quantity + quantity, item.maxQuantity) }
@@ -178,7 +169,6 @@ export const MerchCartProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       clear,
       totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
       totalPrice: items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
-      hasPreorder: items.some((item) => item.isPreorder),
       isOpen,
       setOpen,
       pending,

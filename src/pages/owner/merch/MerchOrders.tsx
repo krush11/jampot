@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Check, Clock, Loader2, MessageCircle, PackageCheck, Phone, ShoppingBag, X } from "lucide-react";
+import { Check, Loader2, MessageCircle, PackageCheck, Phone, ShoppingBag, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -16,18 +16,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatArrival, money, orderCode, toneClass, type OrderWithItems, type SkuTone } from "@/lib/merch";
+import { money, orderCode, toneClass, type OrderWithItems, type SkuTone } from "@/lib/merch";
 
 interface MerchOrdersProps {
   orders: OrderWithItems[];
   onChanged: () => Promise<void>;
 }
 
-type Filter = "active" | "awaiting_arrival" | "ready" | "collected" | "cancelled" | "all";
+type Filter = "active" | "ready" | "collected" | "cancelled" | "all";
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "active", label: "Active" },
-  { id: "awaiting_arrival", label: "Awaiting arrival" },
   { id: "ready", label: "Ready" },
   { id: "collected", label: "Collected" },
   { id: "cancelled", label: "Cancelled" },
@@ -36,7 +35,6 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const statusTone: Record<string, SkuTone> = {
   placed: "warn",
-  awaiting_arrival: "warn",
   ready: "ok",
   collected: "muted",
   cancelled: "bad",
@@ -89,7 +87,6 @@ const OrderCard: React.FC<{
   const paid = order.payment_status === "paid";
   const paymentReceived = paid || order.payment_status === "paid_unverified";
   const live = order.status !== "cancelled";
-  const waitingForStock = order.merch_order_items.some((item) => !item.allocated);
 
   return (
     <Card>
@@ -133,14 +130,7 @@ const OrderCard: React.FC<{
               <span>
                 {item.quantity} × {item.product_name} <span className="text-muted-foreground">({item.variant_label})</span>
               </span>
-              <span className="flex items-center gap-2">
-                {item.is_preorder && (
-                  <Badge className={toneClass[item.allocated ? "ok" : "warn"]}>
-                    {item.allocated ? "Pre-order · stock set aside" : item.promised_arrival ? `Pre-order · due ${formatArrival(item.promised_arrival)}` : "Pre-order · awaiting stock"}
-                  </Badge>
-                )}
-                <span className="tnum text-muted-foreground">{money(item.unit_price * item.quantity)}</span>
-              </span>
+              <span className="tnum text-muted-foreground">{money(item.unit_price * item.quantity)}</span>
             </li>
           ))}
         </ul>
@@ -170,12 +160,6 @@ const OrderCard: React.FC<{
               >
                 <PackageCheck className="h-4 w-4" /> Mark ready
               </Button>
-            )}
-
-            {order.status === "awaiting_arrival" && waitingForStock && (
-              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" /> Waiting for stock. Use Receive stock on the SKUs tab.
-              </span>
             )}
 
             {order.status === "ready" && (
@@ -235,8 +219,7 @@ const MerchOrders: React.FC<MerchOrdersProps> = ({ orders, onChanged }) => {
   const counts = useMemo(() => {
     const by = (status: string) => orders.filter((o) => o.status === status).length;
     return {
-      active: orders.filter((o) => ["placed", "awaiting_arrival", "ready"].includes(o.status) && o.payment_status !== "awaiting_payment").length,
-      awaiting_arrival: by("awaiting_arrival"),
+      active: orders.filter((o) => ["placed", "ready"].includes(o.status) && o.payment_status !== "awaiting_payment").length,
       ready: by("ready"),
       collected: by("collected"),
       cancelled: by("cancelled"),
@@ -247,7 +230,7 @@ const MerchOrders: React.FC<MerchOrdersProps> = ({ orders, onChanged }) => {
   const filtered = useMemo(() => {
     switch (filter) {
       case "active":
-        return orders.filter((o) => ["placed", "awaiting_arrival", "ready"].includes(o.status) && o.payment_status !== "awaiting_payment");
+        return orders.filter((o) => ["placed", "ready"].includes(o.status) && o.payment_status !== "awaiting_payment");
       case "all":
         return orders;
       default:

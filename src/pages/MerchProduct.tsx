@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { ArrowLeft, CalendarClock, Minus, Plus, Shirt, Store } from "lucide-react";
+import InterestForm from "@/components/merch/InterestForm";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { useMerchCart } from "@/context/MerchCartContext";
@@ -12,7 +13,6 @@ import {
   defaultVariant,
   productSummary,
   variantAvailability,
-  variantChipHint,
   variantPrice,
 } from "@/lib/merchShop";
 
@@ -110,7 +110,6 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
   const inCart = variant ? cart.items.find((line) => line.variantId === variant.id)?.quantity ?? 0 : 0;
   const maxQuantity = availability?.available ?? 0;
   const canBuy = Boolean(variant && availability && availability.mode !== "sold_out");
-  const isPreorder = availability?.mode === "preorder";
   const shownQuantity = Math.min(Math.max(quantity, 1), Math.max(maxQuantity, 1));
 
   const addToCart = () => {
@@ -124,8 +123,6 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
         variantLabel: variant.label,
         unitPrice: price,
         maxQuantity,
-        isPreorder,
-        expectedArrival: isPreorder ? product.expected_arrival : null,
         imagePath: product.image_paths[0] ?? null,
       },
       shownQuantity,
@@ -134,7 +131,7 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
     cart.setOpen(true);
   };
 
-  const ctaLabel = !canBuy ? "Sold out" : isPreorder ? `Pre-order · ${money(price * shownQuantity)}` : `Add to cart · ${money(price * shownQuantity)}`;
+  const ctaLabel = `Add to cart · ${money(price * shownQuantity)}`;
 
   const stepper = (
     <div className="inline-flex items-center rounded-full border border-border" role="group" aria-label="Quantity">
@@ -151,7 +148,7 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-32 pt-6 lg:pb-16">
+    <div className={`mx-auto w-full max-w-6xl px-6 pt-6 lg:pb-16 ${canBuy ? "pb-32" : "pb-16"}`}>
       <Link to="/merch" className="mb-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> All merch
       </Link>
@@ -189,21 +186,18 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
             >
               {variants.map((item) => {
                 const itemAvailability = variantAvailability(product, item);
-                const hint = variantChipHint(itemAvailability);
                 const soldOut = itemAvailability.mode === "sold_out";
                 return (
                   <RadioGroup.Item
                     key={item.id}
                     value={item.id}
-                    disabled={soldOut}
                     className={`min-h-11 min-w-12 rounded-xl border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                       soldOut
-                        ? "cursor-not-allowed border-dashed border-border bg-transparent text-muted-foreground line-through"
+                        ? "border-dashed border-border bg-transparent text-muted-foreground line-through data-[state=checked]:border-primary data-[state=checked]:text-foreground"
                         : "border-border bg-card hover:border-primary/50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                     }`}
                   >
                     {item.label}
-                    {hint && !soldOut && <span className="ml-1.5 text-xs font-normal">· {hint}</span>}
                     {soldOut && <span className="sr-only"> (sold out)</span>}
                   </RadioGroup.Item>
                 );
@@ -214,21 +208,7 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
 
           {/* Availability note */}
           <div className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm">
-            {isPreorder ? (
-              <p className="flex gap-2.5">
-                <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>
-                  <strong>Pre-order.</strong>{" "}
-                  {product.expected_arrival ? (
-                    <>
-                      This one isn't here yet. Pay now to claim yours; it's expected around <strong>{formatArrival(product.expected_arrival)}</strong> and we'll have it ready at the café.
-                    </>
-                  ) : (
-                    <>Made to order. Pay now to claim yours and we'll have it ready for pickup at the café as soon as it's here.</>
-                  )}
-                </span>
-              </p>
-            ) : canBuy ? (
+            {canBuy ? (
               <p className="flex gap-2.5">
                 <Store className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>
@@ -245,25 +225,34 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
             {inCart > 0 && <p className="mt-2 text-xs text-muted-foreground">You already have {inCart} in your cart.</p>}
           </div>
 
+          {/* Sold out: collect interest instead of selling */}
+          {!canBuy && variant && (
+            <InterestForm key={variant.id} variantId={variant.id} variantLabel={variant.label} productName={product.name} />
+          )}
+
           {/* Desktop add to cart */}
-          <div className="mt-6 hidden items-center gap-4 lg:flex">
-            {stepper}
-            <Button size="lg" className="h-12 flex-1 rounded-full text-base font-semibold" onClick={addToCart} disabled={!canBuy}>
-              {ctaLabel}
-            </Button>
-          </div>
+          {canBuy && (
+            <div className="mt-6 hidden items-center gap-4 lg:flex">
+              {stepper}
+              <Button size="lg" className="h-12 flex-1 rounded-full text-base font-semibold" onClick={addToCart}>
+                {ctaLabel}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Mobile sticky bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
-          {stepper}
-          <Button size="lg" className="h-12 flex-1 rounded-full text-base font-semibold" onClick={addToCart} disabled={!canBuy}>
-            {ctaLabel}
-          </Button>
+      {canBuy && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-3">
+            {stepper}
+            <Button size="lg" className="h-12 flex-1 rounded-full text-base font-semibold" onClick={addToCart}>
+              {ctaLabel}
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

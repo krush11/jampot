@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { CalendarClock, CheckCircle2, Clock, Loader2, Minus, Plus, ShoppingBag, Smartphone, Store, Trash2 } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, Minus, Plus, ShoppingBag, Smartphone, Store, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,14 +12,12 @@ import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { MERCH_PRODUCTS_KEY } from "@/hooks/useMerchProducts";
 import { supabase } from "@/integrations/supabase/client";
-import { formatArrival, merchImageUrl, money, orderCode } from "@/lib/merch";
+import { merchImageUrl, money, orderCode } from "@/lib/merch";
 import { formatCountdown } from "@/lib/merchShop";
 import { buildUpiLink, CAFE_UPI_ID, IS_UPI_CONFIGURED, isMobileDevice } from "@/lib/payment";
 
 interface Confirmation {
   code: string;
-  hasPreorder: boolean;
-  arrival: string | null;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -87,16 +85,12 @@ const MerchCartSheet: React.FC = () => {
       const placed = data?.[0];
       if (!placed) throw new Error("We couldn't confirm your reservation. Please try again.");
 
-      const arrivals = cart.items.filter((item) => item.isPreorder && item.expectedArrival).map((item) => item.expectedArrival as string);
       cart.setPending({
         orderId: placed.order_id,
         mobile: details.mobile.trim(),
         name: details.name.trim(),
         total: Number(placed.total_amount),
         reservedUntil: placed.reserved_until,
-        hasPreorder: placed.has_preorder,
-        // Dates are YYYY-MM-DD, so the latest one sorts last.
-        arrival: arrivals.length ? [...arrivals].sort()[arrivals.length - 1] : null,
       });
       cart.clear();
       setNow(Date.now());
@@ -131,7 +125,7 @@ const MerchCartSheet: React.FC = () => {
         p_payment_ref: utr.trim() || undefined,
       });
       if (error) throw error;
-      setConfirmation({ code: orderCode(pending.orderId), hasPreorder: pending.hasPreorder, arrival: pending.arrival });
+      setConfirmation({ code: orderCode(pending.orderId) });
       cart.setPending(null);
       setUtr("");
       void queryClient.invalidateQueries({ queryKey: MERCH_PRODUCTS_KEY });
@@ -189,10 +183,7 @@ const MerchCartSheet: React.FC = () => {
                         <div className="flex min-w-0 flex-1 flex-col justify-between">
                           <div>
                             <p className="truncate text-sm font-semibold">{item.productName}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {item.variantLabel}
-                              {item.isPreorder ? (item.expectedArrival ? ` · Pre-order, arrives ${formatArrival(item.expectedArrival)}` : " · Pre-order") : ""}
-                            </p>
+                            <p className="text-xs text-muted-foreground">{item.variantLabel}</p>
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="inline-flex items-center rounded-full border">
@@ -216,12 +207,7 @@ const MerchCartSheet: React.FC = () => {
 
                   <p className="flex gap-2.5 rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">
                     <Store className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>
-                      Pickup at Café Jampot.{" "}
-                      {cart.hasPreorder
-                        ? "Pre-order items are ready once they arrive; you pay for everything now."
-                        : "We'll hold your items for 30 minutes while you pay."}
-                    </span>
+                    <span>Pickup at Café Jampot. We'll hold your items for 30 minutes while you pay.</span>
                   </p>
 
                   <div className="space-y-4 border-t pt-4">
@@ -303,15 +289,6 @@ const MerchCartSheet: React.FC = () => {
               </div>
             ) : (
               <>
-                {pending.hasPreorder && (
-                  <p className="flex gap-2.5 rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">
-                    <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>
-                      This includes pre-order items{pending.arrival ? `, expected around ${formatArrival(pending.arrival)}` : ""}. We'll have everything ready together at the café.
-                    </span>
-                  </p>
-                )}
-
                 {!IS_UPI_CONFIGURED ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     UPI isn't set up right now. Please contact the café with your order code <strong>#{orderCode(pending.orderId)}</strong> to pay.
@@ -359,11 +336,7 @@ const MerchCartSheet: React.FC = () => {
               Your code is <strong className="tnum">#{confirmation.code}</strong>
             </p>
             <p className="max-w-sm text-muted-foreground">
-              {confirmation.hasPreorder
-                ? confirmation.arrival
-                  ? `We'll confirm your payment. Your pre-order is expected around ${formatArrival(confirmation.arrival)}, and we'll have it ready at Café Jampot.`
-                  : "We'll confirm your payment. Your pre-order is made to order, and we'll have it ready at Café Jampot as soon as it's here."
-                :"We'll confirm your payment and have it ready at Café Jampot. Show this code at the counter."}
+              We'll confirm your payment and have it ready at Café Jampot. Show this code at the counter.
             </p>
             <Button className="mt-2 rounded-full px-8" onClick={() => handleOpenChange(false)}>
               Keep shopping

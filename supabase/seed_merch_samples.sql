@@ -18,12 +18,12 @@ cross join (values ('S', 8, 1), ('M', 5, 2), ('L', 1, 3), ('XL', 0, 4)) as v(lab
 where p.slug = 'jampot-classic-tee'
 on conflict (product_id, label) do nothing;
 
-insert into public.merch_products (slug, name, description, base_price, is_active, allow_preorder, expected_arrival, arrival_note, sort_order)
+insert into public.merch_products (slug, name, description, base_price, is_active, expected_arrival, arrival_note, sort_order)
 values (
   'jampot-ceramic-mug',
   'Jampot Ceramic Mug',
   'A 300 ml glazed ceramic mug for your late-night chai.',
-  299, true, true, date '2026-11-15', 'First batch is being glazed', 2
+  299, true, date '2026-11-15', 'First batch is being glazed', 2
 ) on conflict (slug) do nothing;
 
 insert into public.merch_variants (product_id, label, stock, sort_order)

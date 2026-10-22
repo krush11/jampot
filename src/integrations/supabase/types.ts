@@ -102,41 +102,81 @@ export type Database = {
         }
         Relationships: []
       }
+      merch_interest: {
+        Row: {
+          created_at: string
+          id: string
+          mobile: string
+          name: string | null
+          product_id: string
+          variant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mobile: string
+          name?: string | null
+          product_id: string
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mobile?: string
+          name?: string | null
+          product_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merch_interest_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merch_interest_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merch_sku_overview"
+            referencedColumns: ["product_id"]
+          },
+          {
+            foreignKeyName: "merch_interest_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "merch_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merch_order_items: {
         Row: {
-          allocated: boolean
           id: string
-          is_preorder: boolean
           order_id: string
           product_id: string | null
           product_name: string
-          promised_arrival: string | null
           quantity: number
           unit_price: number
           variant_id: string | null
           variant_label: string
         }
         Insert: {
-          allocated?: boolean
           id?: string
-          is_preorder?: boolean
           order_id: string
           product_id?: string | null
           product_name: string
-          promised_arrival?: string | null
           quantity: number
           unit_price: number
           variant_id?: string | null
           variant_label: string
         }
         Update: {
-          allocated?: boolean
           id?: string
-          is_preorder?: boolean
           order_id?: string
           product_id?: string | null
           product_name?: string
-          promised_arrival?: string | null
           quantity?: number
           unit_price?: number
           variant_id?: string | null
@@ -235,7 +275,6 @@ export type Database = {
       }
       merch_products: {
         Row: {
-          allow_preorder: boolean
           arrival_note: string | null
           base_price: number
           created_at: string
@@ -250,7 +289,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          allow_preorder?: boolean
           arrival_note?: string | null
           base_price: number
           created_at?: string
@@ -265,7 +303,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          allow_preorder?: boolean
           arrival_note?: string | null
           base_price?: number
           created_at?: string
@@ -501,15 +538,14 @@ export type Database = {
     Views: {
       merch_sku_overview: {
         Row: {
-          allow_preorder: boolean | null
           arrival_note: string | null
           base_price: number | null
           cover_path: string | null
           expected_arrival: string | null
+          interested: number | null
           is_active: boolean | null
           name: string | null
           on_hand: number | null
-          preorders_owed: number | null
           product_id: string | null
           reserved: number | null
           slug: string | null
@@ -546,10 +582,6 @@ export type Database = {
         Returns: boolean
       }
       is_merch_staff: { Args: never; Returns: boolean }
-      merch_allocate_preorders: {
-        Args: { p_variant_id: string }
-        Returns: undefined
-      }
       place_merch_order: {
         Args: {
           p_customer_email: string
@@ -559,7 +591,6 @@ export type Database = {
           p_items: Json
         }
         Returns: {
-          has_preorder: boolean
           order_id: string
           reserved_until: string
           total_amount: number
@@ -605,6 +636,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      show_merch_interest: {
+        Args: { p_mobile: string; p_name?: string; p_variant_id: string }
+        Returns: boolean
       }
       submit_merch_payment: {
         Args: { p_mobile: string; p_order_id: string; p_payment_ref?: string }

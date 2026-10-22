@@ -37,7 +37,6 @@ interface Draft {
   description: string;
   basePrice: string;
   isActive: boolean;
-  allowPreorder: boolean;
   expectedArrival: string;
   arrivalNote: string;
   images: string[];
@@ -72,7 +71,6 @@ const initialDraft = (product: ProductWithVariants | null): Draft => {
       description: "",
       basePrice: "",
       isActive: true,
-      allowPreorder: false,
       expectedArrival: "",
       arrivalNote: "",
       images: [],
@@ -87,7 +85,6 @@ const initialDraft = (product: ProductWithVariants | null): Draft => {
     description: product.description ?? "",
     basePrice: String(product.base_price),
     isActive: product.is_active,
-    allowPreorder: product.allow_preorder,
     expectedArrival: product.expected_arrival ?? "",
     arrivalNote: product.arrival_note ?? "",
     images: [...product.image_paths],
@@ -268,7 +265,6 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
         is_active: draft.isActive,
         expected_arrival: draft.expectedArrival || null,
         arrival_note: draft.arrivalNote.trim() || null,
-        allow_preorder: draft.allowPreorder,
       };
 
       // Delete first: if a variant still has open orders the database refuses, and nothing else has changed yet.
@@ -345,7 +341,7 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
           <DialogHeader>
             <DialogTitle>{product ? "Edit product" : "Add product"}</DialogTitle>
             <DialogDescription>
-              Photos, price and sizes. Stock you enter here sets the count directly; use “Receive stock” when new units arrive so pre-orders are fulfilled.
+              Photos, price and sizes. Stock you enter here sets the count directly; use “Receive stock” when new units arrive.
             </DialogDescription>
           </DialogHeader>
 
@@ -410,15 +406,8 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
                 </span>
                 <Switch checked={draft.isActive} onCheckedChange={(checked) => update({ isActive: checked })} />
               </label>
-              <label className="flex items-center justify-between gap-3 rounded-xl border p-3">
-                <span>
-                  <span className="block text-sm font-medium">Allow pre-orders</span>
-                  <span className="text-xs text-muted-foreground">Sold-out sizes can be pre-ordered with no limit. An arrival date is optional.</span>
-                </span>
-                <Switch checked={draft.allowPreorder} onCheckedChange={(checked) => update({ allowPreorder: checked })} />
-              </label>
               <div className="space-y-1.5">
-                <Label htmlFor="merch-arrival">Expected arrival (optional)</Label>
+                <Label htmlFor="merch-arrival">Expected back (optional, shown on sold-out items)</Label>
                 <Input id="merch-arrival" type="date" value={draft.expectedArrival} onChange={(event) => update({ expectedArrival: event.target.value })} />
               </div>
               <div className="space-y-1.5">

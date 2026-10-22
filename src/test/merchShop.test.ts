@@ -32,7 +32,6 @@ const product = (over: Partial<ProductWithVariants> = {}, variants: MerchVariant
   is_active: true,
   expected_arrival: null,
   arrival_note: null,
-  allow_preorder: false,
   sort_order: 0,
   created_at: "2026-10-22T00:00:00Z",
   updated_at: "2026-10-22T00:00:00Z",
@@ -46,22 +45,12 @@ describe("variantAvailability", () => {
     expect(variantAvailability(product(), variant({ stock: 50 }))).toEqual({ mode: "in_stock", available: MAX_PER_LINE });
   });
 
-  it("is sold out with no stock and pre-orders off", () => {
-    expect(variantAvailability(product(), variant({ stock: 0 })).mode).toBe("sold_out");
+  it("is sold out with no stock: there is no pre-order, only interest", () => {
+    expect(variantAvailability(product(), variant({ stock: 0 }))).toEqual({ mode: "sold_out", available: 0 });
   });
 
-  it("opens pre-orders with no arrival date, since made-to-order items have none to promise", () => {
-    expect(variantAvailability(product({ allow_preorder: true }), variant())).toEqual({ mode: "preorder", available: MAX_PER_LINE });
-  });
-
-  it("opens pre-orders without any cap when a date is set too", () => {
-    const open = product({ allow_preorder: true, expected_arrival: "2026-12-01" });
-    expect(variantAvailability(open, variant({ stock: 0 }))).toEqual({ mode: "preorder", available: MAX_PER_LINE });
-  });
-
-  it("prefers real stock over a pre-order", () => {
-    const open = product({ allow_preorder: true, expected_arrival: "2026-12-01" });
-    expect(variantAvailability(open, variant({ stock: 2 })).mode).toBe("in_stock");
+  it("stays sold out even when an expected date is set; the date is only information", () => {
+    expect(variantAvailability(product({ expected_arrival: "2026-12-01" }), variant()).mode).toBe("sold_out");
   });
 });
 
@@ -84,18 +73,6 @@ describe("productSummary", () => {
     expect(summary.badge).toEqual({ label: "Only 3 left", tone: "warn" });
   });
 
-  it("announces pre-orders with the arrival date", () => {
-    const summary = productSummary(product({ allow_preorder: true, expected_arrival: "2026-11-15" }));
-    expect(summary.badge?.label).toBe("Pre-order · arrives 15 Nov 2026");
-    expect(summary.purchasable).toBe(true);
-  });
-
-  it("announces pre-orders with no date as plain 'Pre-order'", () => {
-    const summary = productSummary(product({ allow_preorder: true }));
-    expect(summary.badge).toEqual({ label: "Pre-order", tone: "warn" });
-    expect(summary.purchasable).toBe(true);
-  });
-
   it("shows when a sold-out product is due back, and cannot be bought", () => {
     const summary = productSummary(product({ expected_arrival: "2026-11-15" }));
     expect(summary.badge).toEqual({ label: "Sold out · back 15 Nov 2026", tone: "bad" });
@@ -106,9 +83,19 @@ describe("productSummary", () => {
     expect(productSummary(product()).badge?.label).toBe("Sold out");
   });
 
+  it("never mentions pre-orders", () => {
+    const labels = [product(), product({ expected_arrival: "2026-11-15" })].map((item) => productSummary(item).badge?.label ?? "");
+    labels.forEach((label) => expect(label.toLowerCase()).not.toContain("pre-order"));
+  });
+
   it("ignores inactive variants", () => {
     const summary = productSummary(product({}, [variant({ stock: 9, is_active: false })]));
     expect(summary.purchasable).toBe(false);
+  });
+
+  it("is purchasable when at least one size is in stock, even if others are sold out", () => {
+    const summary = productSummary(product({}, [variant({ label: "S", stock: 0 }), variant({ label: "M", stock: 6 })]));
+    expect(summary.purchasable).toBe(true);
   });
 
   it("reports a price range when sizes cost different amounts", () => {
@@ -119,13 +106,13 @@ describe("productSummary", () => {
 });
 
 describe("defaultVariant", () => {
-  it("picks the first buyable variant, preferring real stock", () => {
+  it("picks the first size that is in stock", () => {
     const sold = variant({ label: "S", stock: 0 });
     const ok = variant({ label: "M", stock: 2 });
     expect(defaultVariant(product({}, [sold, ok]))?.label).toBe("M");
   });
 
-  it("falls back to the first variant when nothing can be bought", () => {
+  it("falls back to the first size when everything is sold out, so interest can be shown", () => {
     const first = variant({ label: "S" });
     expect(defaultVariant(product({}, [first, variant({ label: "M" })]))?.label).toBe("S");
   });

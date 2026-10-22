@@ -16,6 +16,8 @@ export interface SkuVariantChip {
   label: string;
   stock: number;
   is_active: boolean;
+  /** People who asked to be told when this size is back. */
+  interest: number;
 }
 
 export const MERCH_BUCKET = "merch";
@@ -60,12 +62,10 @@ export const toneClass: Record<SkuTone, string> = {
 /** One badge per SKU, regardless of how many variants it has. */
 export const skuStatus = (sku: MerchSku): { label: string; tone: SkuTone } => {
   const onHand = sku.on_hand ?? 0;
-  const owed = sku.preorders_owed ?? 0;
   const arrival = sku.expected_arrival;
 
   if (!sku.is_active) return { label: "Hidden", tone: "muted" };
-  if (arrival && arrival < todayIso() && (owed > 0 || onHand === 0)) return { label: "Arrival overdue", tone: "bad" };
-  if (onHand === 0 && sku.allow_preorder) return { label: "Pre-order open", tone: "warn" };
+  if (arrival && arrival < todayIso() && onHand === 0) return { label: "Arrival overdue", tone: "bad" };
   if (onHand === 0) return { label: "Sold out", tone: "bad" };
   if (onHand <= LOW_STOCK_THRESHOLD) return { label: "Low stock", tone: "warn" };
   return { label: "In stock", tone: "ok" };

@@ -7,9 +7,9 @@ import MerchCard from "@/components/merch/MerchCard";
 import { useMerchProducts } from "@/hooks/useMerchProducts";
 
 const STEPS = [
-  { icon: MousePointerClick, title: "Pick your piece", sub: "Choose a size or colour. Sold out? Pre-order it and we'll set one aside." },
+  { icon: MousePointerClick, title: "Pick your piece", sub: "Choose a size or colour. Sold out? Tell us you're interested and we'll know what to bring back." },
   { icon: CreditCard, title: "Pay by UPI", sub: "Scan or tap to pay. We confirm your payment before anything is handed over." },
-  { icon: Store, title: "Collect at the café", sub: "Pick it up at Café Jampot. Pre-orders are ready as soon as stock lands." },
+  { icon: Store, title: "Collect at the café", sub: "Pick it up at Café Jampot, ready and waiting for you." },
 ];
 
 const fadeUp = {
@@ -58,7 +58,7 @@ const Merch: React.FC = () => {
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-8 flex flex-wrap gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             <span className="rounded-full border border-border px-3.5 py-2">Pickup at the café</span>
             <span className="rounded-full border border-border px-3.5 py-2">Pay with UPI</span>
-            <span className="rounded-full border border-border px-3.5 py-2">Pre-orders welcome</span>
+            <span className="rounded-full border border-border px-3.5 py-2">Ask us to restock</span>
           </motion.div>
         </div>
       </section>
