@@ -48,6 +48,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import JampotMark from "@/components/JampotMark";
 import SkuOverview from "@/pages/owner/merch/SkuOverview";
 import MerchOrders from "@/pages/owner/merch/MerchOrders";
+import AddonsEditor from "@/pages/owner/AddonsEditor";
+import { copyDrafts, draftFromRow, draftsToRows, validateAddonDrafts, type AddonDraft, type AddonRow } from "@/lib/addonsAdmin";
 import { useMerchData } from "@/pages/owner/merch/useMerchData";
 
 type OwnerRole = "admin" | "staff";
@@ -74,6 +76,8 @@ interface OrderLine {
   quantity: number;
   isVeg?: boolean;
   category?: string;
+  /** Names of the add-ons ticked on this line. */
+  addons?: string[];
 }
 
 type OwnerOrder = Tables<"orders">;
@@ -163,6 +167,12 @@ const parseOrderLines = (value: Json): OrderLine[] => {
       quantity: typeof record.quantity === "number" ? record.quantity : 1,
       isVeg: typeof record.isVeg === "boolean" ? record.isVeg : undefined,
       category: typeof record.category === "string" ? record.category : undefined,
+      addons: Array.isArray(record.addons)
+        ? record.addons.flatMap((addon) => {
+            const name = addon && typeof addon === "object" && !Array.isArray(addon) ? (addon as Record<string, Json | undefined>).name : undefined;
+            return typeof name === "string" ? [name] : [];
+          })
+        : undefined,
     }];
   });
 };
@@ -199,6 +209,9 @@ const OwnerConsole: React.FC = () => {
   const [teamUsers, setTeamUsers] = useState<TeamUser[]>([]);
   const [menuSearch, setMenuSearch] = useState("");
   const [paymentSearch, setPaymentSearch] = useState("");
+  const [addons, setAddons] = useState<AddonRow[]>([]);
+  const [addonDrafts, setAddonDrafts] = useState<AddonDraft[]>([]);
+  const [removedAddons, setRemovedAddons] = useState<AddonDraft[]>([]);
   const [stockSearch, setStockSearch] = useState("");
   const [stockCategory, setStockCategory] = useState("all");
   const [stockStatus, setStockStatus] = useState<"all" | "available" | "out">("all");
@@ -259,6 +272,12 @@ const OwnerConsole: React.FC = () => {
     setMenuItems(current ? rows : localMenuRows());
   }, []);
 
+  const loadAddons = useCallback(async () => {
+    const { data, error } = await supabase.from("menu_item_addons").select("*").order("sort_order").order("name");
+    if (error) throw error;
+    setAddons((data || []).map((row) => ({ ...row, price: Number(row.price) })));
+  }, []);
+
   const loadStock = useCallback(async () => {
     const { data, error } = await supabase.from("stock_status").select("item_id,is_available");
     if (error) throw error;
@@ -287,7 +306,7 @@ const OwnerConsole: React.FC = () => {
     if (quiet) setRefreshing(true);
     else setLoading(true);
     try {
-      await Promise.all([loadOrders(), loadMenu(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
+      await Promise.all([loadOrders(), loadMenu(), loadAddons(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not load owner data";
       toast({ title: "Owner console unavailable", description: message, variant: "destructive" });
@@ -295,7 +314,7 @@ const OwnerConsole: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, role, toast]);
+  }, [loadAddons, loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, role, toast]);
 
   useEffect(() => {
     if (!role) return;
@@ -349,6 +368,12 @@ const OwnerConsole: React.FC = () => {
     [clock, pendingOrders],
   );
 
+  const addonsByItem = useMemo(() => {
+    const map = new Map<string, AddonRow[]>();
+    addons.forEach((addon) => map.set(addon.menu_item_id, [...(map.get(addon.menu_item_id) ?? []), addon]));
+    return map;
+  }, [addons]);
+
   const stockCategories = useMemo(
     () => categories.filter((category) => category.id !== "all" && menuItems.some((item) => item.category === category.id)),
     [menuItems],
@@ -371,6 +396,21 @@ const OwnerConsole: React.FC = () => {
       return item.name.toLowerCase().includes(query) || categoryName.toLowerCase().includes(query);
     });
   }, [menuItems, stock, stockSearch, stockCategory, stockStatus]);
+
+  // Add-ons follow the same filters as the items they belong to.
+  const filteredStockAddons = useMemo(() => {
+    const query = stockSearch.trim().toLowerCase();
+    const itemsById = new Map(menuItems.map((item) => [item.id, item]));
+    return addons.flatMap((addon) => {
+      const parent = itemsById.get(addon.menu_item_id);
+      if (!parent) return [];
+      if (stockStatus === "available" && !addon.is_available) return [];
+      if (stockStatus === "out" && addon.is_available) return [];
+      if (stockCategory !== "all" && parent.category !== stockCategory) return [];
+      if (query && !addon.name.toLowerCase().includes(query) && !parent.name.toLowerCase().includes(query)) return [];
+      return [{ addon, parent }];
+    });
+  }, [addons, menuItems, stockSearch, stockCategory, stockStatus]);
 
   const stockFiltersActive = stockSearch.trim() !== "" || stockCategory !== "all" || stockStatus !== "all";
 
@@ -447,6 +487,14 @@ const OwnerConsole: React.FC = () => {
     setUpdatingId(null);
   };
 
+  const setAddonAvailability = async (addon: AddonRow, available: boolean) => {
+    setUpdatingId(addon.id);
+    const { error } = await supabase.rpc("set_addon_availability", { p_addon_id: addon.id, p_available: available });
+    if (error) toast({ title: "Add-on update failed", description: error.message, variant: "destructive" });
+    else setAddons((current) => current.map((row) => (row.id === addon.id ? { ...row, is_available: available } : row)));
+    setUpdatingId(null);
+  };
+
   const updateDelivery = async (updates: Partial<typeof delivery>) => {
     if (!delivery.id) return;
     setUpdatingId("delivery");
@@ -459,6 +507,8 @@ const OwnerConsole: React.FC = () => {
 
   const openNewItem = (bistro: boolean) => {
     setDraft({ ...emptyDraft, category: bistro ? "coffee" : "fries-munchies" });
+    setAddonDrafts([]);
+    setRemovedAddons([]);
     setEditorOpen(true);
   };
 
@@ -474,6 +524,8 @@ const OwnerConsole: React.FC = () => {
       hasVariants: item.price_small != null || item.price_large != null,
       isAvailable: item.is_available,
     });
+    setAddonDrafts((addonsByItem.get(item.id) ?? []).map(draftFromRow));
+    setRemovedAddons([]);
     setEditorOpen(true);
   };
 
@@ -490,6 +542,11 @@ const OwnerConsole: React.FC = () => {
       toast({ title: "Enter valid prices", variant: "destructive" });
       return;
     }
+    const addonProblem = validateAddonDrafts(addonDrafts);
+    if (addonProblem) {
+      toast({ title: "Check the add-ons", description: addonProblem, variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const payload = {
       name: draft.name.trim(),
@@ -500,14 +557,32 @@ const OwnerConsole: React.FC = () => {
       is_veg: draft.isVeg,
       is_available: draft.isAvailable,
     };
-    const response = draft.id
-      ? await supabase.from("menu_items").update(payload).eq("id", draft.id)
-      : await supabase.from("menu_items").insert(payload);
-    if (response.error) toast({ title: "Menu update failed", description: response.error.message, variant: "destructive" });
+    let itemId = draft.id;
+    let saveError: { message: string } | null;
+    if (draft.id) {
+      saveError = (await supabase.from("menu_items").update(payload).eq("id", draft.id)).error;
+    } else {
+      const inserted = await supabase.from("menu_items").insert(payload).select("id").single();
+      saveError = inserted.error;
+      itemId = inserted.data?.id;
+    }
+
+    // Add-ons are saved with the item: removed ones deleted, the rest upserted in list order.
+    if (!saveError && itemId) {
+      const removedIds = removedAddons.flatMap((addon) => (addon.id ? [addon.id] : []));
+      if (removedIds.length) {
+        saveError = (await supabase.from("menu_item_addons").delete().in("id", removedIds)).error;
+      }
+      if (!saveError && addonDrafts.length) {
+        saveError = (await supabase.from("menu_item_addons").upsert(draftsToRows(addonDrafts, itemId), { onConflict: "id" })).error;
+      }
+    }
+
+    if (saveError) toast({ title: "Menu update failed", description: saveError.message, variant: "destructive" });
     else {
       toast({ title: draft.id ? "Item updated" : "Item added" });
       setEditorOpen(false);
-      await loadMenu();
+      await Promise.all([loadMenu(), loadAddons()]);
     }
     setSaving(false);
   };
@@ -572,7 +647,10 @@ const OwnerConsole: React.FC = () => {
                       <span className={`h-3 w-3 rounded-sm border-2 ${item.is_veg ? "border-emerald-600" : "border-red-600"}`} />
                       <h3 className="truncate font-semibold">{item.name}</h3>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{categories.find((category) => category.id === item.category)?.name || item.category}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {categories.find((category) => category.id === item.category)?.name || item.category}
+                      {addonsByItem.get(item.id)?.length ? ` · ${addonsByItem.get(item.id)?.length} ${addonsByItem.get(item.id)?.length === 1 ? "add-on" : "add-ons"}` : ""}
+                    </p>
                   </div>
                   <Badge variant={item.is_available ? "default" : "secondary"}>{item.is_available ? "Active" : "Archived"}</Badge>
                 </div>
@@ -667,7 +745,7 @@ const OwnerConsole: React.FC = () => {
                             return (
                               <div key={station} className="rounded-xl bg-muted/60 p-3">
                                 <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-primary">{STATION_LABEL[station]}</p>
-                                {stationLines.length ? stationLines.map((line) => <div key={line.id} className="flex justify-between gap-2 py-1 text-sm"><span>{line.name}</span><strong>×{line.quantity}</strong></div>) : <p className="text-xs text-muted-foreground">No items</p>}
+                                {stationLines.length ? stationLines.map((line) => <div key={line.id} className="flex justify-between gap-2 py-1 text-sm"><span>{line.name}{line.addons?.length ? <span className="block text-xs font-medium text-primary">{line.addons.map((name) => `+ ${name}`).join(", ")}</span> : null}</span><strong>×{line.quantity}</strong></div>) : <p className="text-xs text-muted-foreground">No items</p>}
                               </div>
                             );
                           })}
@@ -783,6 +861,32 @@ const OwnerConsole: React.FC = () => {
                 })}
               </div>
             )}
+
+            {filteredStockAddons.length > 0 && (
+              <section className="space-y-3 pt-2" aria-labelledby="stock-addons-heading">
+                <h2 id="stock-addons-heading" className="font-display text-xl font-bold tracking-tight">
+                  Add-ons <span className="text-sm font-normal text-muted-foreground tnum">({filteredStockAddons.length})</span>
+                </h2>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredStockAddons.map(({ addon, parent }) => (
+                    <Card key={addon.id}>
+                      <CardContent className="flex items-center justify-between gap-4 p-4">
+                        <div className="min-w-0">
+                          <p className={`truncate font-medium ${addon.is_available ? "" : "line-through text-muted-foreground"}`}>{addon.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">on {parent.name} · {money(addon.price)}</p>
+                        </div>
+                        <Switch
+                          checked={addon.is_available}
+                          onCheckedChange={(checked) => setAddonAvailability(addon, checked)}
+                          disabled={updatingId === addon.id}
+                          aria-label={`${addon.is_available ? "Switch off" : "Switch on"} ${addon.name} for ${parent.name}`}
+                        />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </section>
+            )}
           </TabsContent>
 
           <TabsContent value="payments" className="space-y-4">
@@ -825,6 +929,27 @@ const OwnerConsole: React.FC = () => {
             <div className="flex items-center justify-between rounded-xl border p-3"><Label>Small / Large variants</Label><Switch checked={draft.hasVariants} onCheckedChange={(checked) => setDraft((current) => ({ ...current, hasVariants: checked }))} /></div>
             {draft.hasVariants ? <div className="grid grid-cols-2 gap-3"><div><Label>Small price</Label><Input type="number" min="1" value={draft.priceSmall} onChange={(event) => setDraft((current) => ({ ...current, priceSmall: event.target.value }))} /></div><div><Label>Large price</Label><Input type="number" min="1" value={draft.priceLarge} onChange={(event) => setDraft((current) => ({ ...current, priceLarge: event.target.value }))} /></div></div> : <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
             <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label>Vegetarian</Label><Switch checked={draft.isVeg} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isVeg: checked }))} /></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
+            <AddonsEditor
+              drafts={addonDrafts}
+              onChange={setAddonDrafts}
+              removed={removedAddons}
+              onRemove={(addon) => setRemovedAddons((current) => [...current, addon])}
+              onUndoRemove={(addon) => {
+                setRemovedAddons((current) => current.filter((item) => item.key !== addon.key));
+                setAddonDrafts((current) => [...current, addon]);
+              }}
+              copySources={menuItems
+                .filter((item) => item.id !== draft.id && (addonsByItem.get(item.id)?.length ?? 0) > 0)
+                .map((item) => ({ id: item.id, name: item.name, count: addonsByItem.get(item.id)?.length ?? 0 }))}
+              onCopyFrom={(sourceId) => {
+                const copies = copyDrafts(addonsByItem.get(sourceId) ?? []);
+                // Skip names this item already has, so a copy never creates duplicates.
+                setAddonDrafts((current) => {
+                  const have = new Set(current.map((addon) => addon.name.trim().toLowerCase()));
+                  return [...current, ...copies.filter((addon) => !have.has(addon.name.trim().toLowerCase()))].slice(0, 10);
+                });
+              }}
+            />
             <Button onClick={saveMenuItem} disabled={saving}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}{draft.id ? "Save changes" : "Add item"}</Button>
           </div>
         </DialogContent>

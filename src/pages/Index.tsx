@@ -22,6 +22,7 @@ import {
   isBistroCategory,
   itemMatchesExperience,
   MenuItem,
+  MenuAddon,
   MenuExperience,
 } from "@/data/menuData";
 
@@ -123,12 +124,25 @@ const IndexContent: React.FC = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const { data, error } = await supabase
-          .from("menu_items")
-          .select("*")
-          .eq("is_available", true);
+        const [{ data, error }, addonResult] = await Promise.all([
+          supabase.from("menu_items").select("*").eq("is_available", true),
+          supabase
+            .from("menu_item_addons")
+            .select("id, menu_item_id, name, price, is_veg")
+            .order("sort_order")
+            .order("name"),
+        ]);
 
         if (error) throw error;
+
+        // Add-ons are optional extras: if they fail to load, the menu still works without them.
+        if (addonResult.error) console.error("Error fetching add-ons:", addonResult.error);
+        const addonsByItem = new Map<string, MenuAddon[]>();
+        (addonResult.data ?? []).forEach((addon) => {
+          const list = addonsByItem.get(addon.menu_item_id) ?? [];
+          list.push({ id: addon.id, name: addon.name, price: Number(addon.price), isVeg: addon.is_veg });
+          addonsByItem.set(addon.menu_item_id, list);
+        });
 
         // Map database naming to the local menu shape. Until the matching
         // database migration is deployed, use the checked-in PDF menu so the
@@ -143,6 +157,7 @@ const IndexContent: React.FC = () => {
           category: item.category,
           isVeg: item.is_veg,
           hasVariants: !!(item.price_small || item.price_large),
+          addons: addonsByItem.get(item.id),
         }));
 
         setDbMenuItems(isCurrentMenu(mappedItems) ? mappedItems : menuItems);

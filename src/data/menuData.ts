@@ -1,3 +1,11 @@
+/** An optional customisation of a menu item, e.g. "Egg" for +₹20. */
+export interface MenuAddon {
+  id: string;
+  name: string;
+  price: number;
+  isVeg: boolean;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -10,6 +18,8 @@ export interface MenuItem {
   hasVariants?: boolean;
   priceLabel?: string;
   orderable?: boolean;
+  /** Add-ons customers can choose for this item (loaded from the database). */
+  addons?: MenuAddon[];
 }
 
 export interface MenuCategory {
@@ -86,7 +96,6 @@ export const menuItems: MenuItem[] = [
   { id: id(26), name: "Cheese Maggi with Egg", price: 100, category: "maggi-starters", isVeg: false },
   { id: id(27), name: "Chilli Oil Maggi", price: 80, category: "maggi-starters", isVeg: true },
   { id: id(28), name: "Chilli Oil Maggi with Egg", price: 100, category: "maggi-starters", isVeg: false },
-  { id: id(29), name: "Add On Egg", price: 20, category: "maggi-starters", isVeg: false },
   { id: id(30), name: "Wai Wai Bhel", price: 80, category: "maggi-starters", isVeg: true },
   { id: id(31), name: "Chilli Paneer", price: 180, category: "maggi-starters", isVeg: true },
   { id: id(32), name: "Chilli Chicken", price: 220, category: "maggi-starters", isVeg: false },
@@ -97,7 +106,6 @@ export const menuItems: MenuItem[] = [
   { id: id(35), name: "Bread Omelette", price: 80, category: "eggs", isVeg: false },
   { id: id(36), name: "Egg Bhurji", price: 60, category: "eggs", isVeg: false },
   { id: id(37), name: "Egg Bhurji + Toast", price: 80, category: "eggs", isVeg: false },
-  { id: id(38), name: "Extra 2 Toasted Bread", price: 20, category: "eggs", isVeg: true },
 
   // From the Grill
   { id: id(39), name: "Veg Grill Sandwich", price: 60, category: "grill", isVeg: true },
@@ -107,7 +115,6 @@ export const menuItems: MenuItem[] = [
   { id: id(43), name: "Paneer Grill Sandwich", price: 100, category: "grill", isVeg: true },
   { id: id(44), name: "Egg Sandwich", price: 70, category: "grill", isVeg: false },
   { id: id(45), name: "Stuffed Garlic Bread", price: 120, category: "grill", isVeg: true },
-  { id: id(46), name: "Extra Cheese", price: 20, category: "grill", isVeg: true },
 
   // Pasta
   { id: id(47), name: "Veg Red Sauce Pasta", price: 150, category: "pasta", isVeg: true },
@@ -118,7 +125,6 @@ export const menuItems: MenuItem[] = [
   { id: id(52), name: "Chicken Pink Sauce Pasta", price: 180, category: "pasta", isVeg: false },
   { id: id(53), name: "Veg Pesto Pasta", price: 180, category: "pasta", isVeg: true },
   { id: id(54), name: "Chicken Pesto Pasta", price: 210, category: "pasta", isVeg: false },
-  { id: id(55), name: "Extra Cheese", price: 20, category: "pasta", isVeg: true },
 
   // Chinese - Chow Mein
   { id: id(56), name: "Veg Chow Mein", price: 140, category: "chinese", isVeg: true },

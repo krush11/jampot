@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { buildUpiLink, isMobileDevice, CAFE_UPI_ID, IS_UPI_CONFIGURED } from "@/lib/payment";
 import { estimateOrder } from "@/lib/kitchen";
+import { describeAddons } from "@/lib/addons";
 
 type Stage = "details" | "pay";
 type Mode = "pickup" | "dine_in" | "delivery";
@@ -143,7 +144,8 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
         p_customer_email: details.email.trim() || null,
         p_customer_note: details.note.trim() || null,
         p_hostel_name: mode === "delivery" ? hostelName.trim() : null,
-        p_items: items.map((item) => ({ id: item.id, quantity: item.quantity })),
+        // Add-ons travel as ids only; the server adds their prices.
+        p_items: items.map((item) => ({ id: item.id, quantity: item.quantity, addons: item.selectedAddons.map((addon) => addon.id) })),
         p_kitchen_eta: eta.etaMinutes,
         p_order_mode: mode,
         p_payment_method: paymentMethod,
@@ -155,7 +157,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
       const placedOrder = data?.[0];
       if (!placedOrder) throw new Error("The order could not be confirmed");
 
-      const lines = items.map((i) => `• ${i.name} x${i.quantity}`).join("\n");
+      const lines = items.map((i) => `• ${i.name}${i.selectedAddons.length ? ` ${describeAddons(i.selectedAddons)}` : ""} x${i.quantity}`).join("\n");
       const whenLine = scheduledIso
         ? `🕑 Scheduled: ${new Date(scheduledIso).toLocaleString()}`
         : `🕑 ASAP · ~${eta.etaMinutes} min`;
@@ -238,15 +240,16 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
                   )}
                   <div className="space-y-3">
                     {items.map((item) => (
-                      <div key={item.id} className="flex justify-between items-center bg-card p-3 rounded-lg border">
+                      <div key={item.lineId} className="flex justify-between items-center bg-card p-3 rounded-lg border">
                         <div className="min-w-0 flex-1">
                           <h4 className="text-sm font-medium truncate">{item.name}</h4>
+                          {item.selectedAddons.length > 0 && <p className="text-xs text-muted-foreground">{describeAddons(item.selectedAddons)}</p>}
                           <p className="text-xs text-primary font-bold tnum">₹{item.price * item.quantity}</p>
                         </div>
                         <div className="flex items-center bg-secondary rounded-md px-1 py-0.5">
-                          <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease" className="grid h-8 w-8 place-items-center"><Minus className="w-3.5 h-3.5" /></button>
+                          <button onClick={() => updateQuantity(item.lineId, item.quantity - 1)} aria-label="Decrease" className="grid h-8 w-8 place-items-center"><Minus className="w-3.5 h-3.5" /></button>
                           <span className="text-xs font-bold w-4 text-center tnum">{item.quantity}</span>
-                          <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase" className="grid h-8 w-8 place-items-center"><Plus className="w-3.5 h-3.5" /></button>
+                          <button onClick={() => updateQuantity(item.lineId, item.quantity + 1)} aria-label="Increase" className="grid h-8 w-8 place-items-center"><Plus className="w-3.5 h-3.5" /></button>
                         </div>
                       </div>
                     ))}

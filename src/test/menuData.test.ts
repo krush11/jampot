@@ -8,8 +8,8 @@ import {
 } from "@/data/menuData";
 
 describe("August 2026 PDF menu", () => {
-  it("contains the complete 101-item menu with unique stable ids", () => {
-    expect(menuItems).toHaveLength(101);
+  it("contains the complete 97-item menu with unique stable ids", () => {
+    expect(menuItems).toHaveLength(97);
     expect(new Set(menuItems.map((item) => item.id)).size).toBe(menuItems.length);
     expect(isCurrentMenu(menuItems)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe("August 2026 PDF menu", () => {
     const jampotItems = menuItems.filter((item) => itemMatchesExperience(item, "jampot"));
 
     expect(bistroItems).toHaveLength(14);
-    expect(jampotItems).toHaveLength(87);
+    expect(jampotItems).toHaveLength(83);
     expect(bistroItems.every((item) => isBistroCategory(item.category))).toBe(true);
     expect(jampotItems.every((item) => !isBistroCategory(item.category))).toBe(true);
   });

@@ -2,6 +2,7 @@ import React, { memo, useState } from 'react';
 import { MenuItem as MenuItemType } from '@/data/menuData';
 import { useCart } from '@/context/CartContext';
 import VegMark from '@/components/VegMark';
+import CustomiseDialog from '@/components/CustomiseDialog';
 import {
   Dialog,
   DialogContent,
@@ -20,10 +21,34 @@ interface MenuItemProps {
 const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrder = true }) => {
   const { items, addItem, updateQuantity } = useCart();
   const [variantDialogOpen, setVariantDialogOpen] = useState(false);
+  const [customiseOpen, setCustomiseOpen] = useState(false);
+
+  // Items with add-ons open the customise dialog instead of adding straight away.
+  const hasAddons = (item.addons?.length ?? 0) > 0;
+  const inCartCount = items
+    .filter((i) => i.id === item.id || i.id.startsWith(`${item.id}-`))
+    .reduce((sum, i) => sum + i.quantity, 0);
+
+  const customiseButton = (
+    <button
+      type="button"
+      onClick={() => setCustomiseOpen(true)}
+      className="flex min-h-10 flex-none items-center gap-2 rounded-full border border-primary bg-transparent px-5 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+      aria-label={inCartCount > 0 ? `Customise ${item.name}, ${inCartCount} in your cart` : `Customise ${item.name}`}
+    >
+      Customise
+      {inCartCount > 0 && (
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{inCartCount}</span>
+      )}
+    </button>
+  );
 
   const control = (displayPrice: number) => {
+    if (hasAddons) return customiseButton;
+
+    // A plain line has lineId === id; customised lines of the same item are separate lines.
     const cartItemId = item.id;
-    const quantity = items.find((i) => i.id === cartItemId)?.quantity || 0;
+    const quantity = items.find((i) => i.lineId === cartItemId)?.quantity || 0;
 
     if (quantity === 0) {
       return (
@@ -85,7 +110,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
               <span className="text-[15px] font-bold tnum text-foreground">
                 Starts @ ₹{item.priceSmall ?? item.priceLarge}
               </span>
-              {canOrder && (
+              {canOrder && (hasAddons ? customiseButton : (
               <button
                 type="button"
                 onClick={() => setVariantDialogOpen(true)}
@@ -93,7 +118,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
               >
                 Add
               </button>
-              )}
+              ))}
             </>
           ) : (
             <>
@@ -112,7 +137,11 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
         </div>
       </article>
 
-      {item.hasVariants && canOrder && (
+      {hasAddons && canOrder && (
+        <CustomiseDialog item={item} open={customiseOpen} onOpenChange={setCustomiseOpen} onAdd={(line, addons) => addItem(line, { addons })} />
+      )}
+
+      {item.hasVariants && !hasAddons && canOrder && (
         <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
           <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/15 p-6">
             <DialogHeader className="pr-8 text-left">

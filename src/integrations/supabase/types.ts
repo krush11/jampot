@@ -66,6 +66,50 @@ export type Database = {
         }
         Relationships: []
       }
+      menu_item_addons: {
+        Row: {
+          created_at: string
+          id: string
+          is_available: boolean
+          is_veg: boolean
+          menu_item_id: string
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          menu_item_id: string
+          name: string
+          price: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          menu_item_id?: string
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_addons_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           category: string
@@ -621,6 +665,10 @@ export type Database = {
       receive_merch_stock: {
         Args: { p_quantity: number; p_variant_id: string }
         Returns: number
+      }
+      set_addon_availability: {
+        Args: { p_addon_id: string; p_available: boolean }
+        Returns: undefined
       }
       set_merch_arrival: {
         Args: {
