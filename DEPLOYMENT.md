@@ -4,7 +4,7 @@ This deployment keeps Supabase as the managed backend and runs the compiled web 
 
 ## 1. Prepare Supabase
 
-Back up the production database before applying migrations. The menu migration replaces the existing menu and clears legacy stock flags.
+Back up the production database before applying migrations. The menu migration replaces the existing menu and clears legacy stock flags, and the loyalty migration permanently drops the points and streak columns from `profiles`.
 
 ```sh
 npx supabase login
@@ -19,6 +19,14 @@ In Supabase Authentication settings:
 - Add `https://YOUR_DOMAIN/auth` to allowed redirect URLs.
 - Use the platform's strongest available password and rate-limit settings.
 - Never expose or place the service-role key in Vite environment variables.
+
+The migrations also set up the merch shop, so `db push` creates:
+
+- the `merch_*` tables, their row level security, and the order functions (`place_merch_order`, `submit_merch_payment`, `receive_merch_stock`, `set_merch_arrival`);
+- a public `merch` storage bucket for product photos (5 MB, JPEG/PNG/WebP, writable only by admins);
+- a **`pg_cron` job** (`expire-merch-holds`, every minute) that releases unpaid payment holds after 30 minutes. If `db push` stops on `create extension pg_cron`, enable **pg_cron** under Supabase **Database → Extensions** and run it again. Without the job, expired holds are only released when someone places an order or opens the owner console.
+
+`supabase/seed_merch_samples.sql` adds two sample products for reviewing the shop. It is not part of the migrations; run it manually on a development project only.
 
 Bootstrap the first administrator once, from the Supabase SQL editor, after that person has registered through `/auth`:
 
@@ -69,6 +77,8 @@ chmod 600 .env.production
 
 Fill every value. `VITE_SUPABASE_PUBLISHABLE_KEY` must be the publishable/anon key, never the service-role key. The UPI ID and WhatsApp number are public business identifiers embedded in the customer app.
 
+The merch checkout pays the same `VITE_CAFE_UPI_ID` as food orders, so set a real UPI ID before launch; the `test@upi` placeholder used in development would send customers' money nowhere. Product photos load from your Supabase project, which the Caddy Content-Security-Policy already allows (`img-src ... https:`).
+
 ## 5. Deploy
 
 ```sh
@@ -98,4 +108,9 @@ For updates, pull or copy the new code and run `./deploy/deploy.sh` again.
 - UPI orders enter `paid_unverified` and require owner verification.
 - Out-of-stock toggles hide products from checkout.
 - Jampot and Bistro menu management stay separated.
+- Merch: `/merch` lists products, a product page opens by its address, and the cart survives a refresh.
+- Merch: reserving an order drops the stock immediately, the pay screen counts down from 30 minutes, and "I've paid" moves the order to `paid_unverified` in **Merch Orders**.
+- Merch: an unpaid hold's stock returns within about a minute of expiring (confirms the `pg_cron` job is running).
+- Merch: receiving stock for a sold-out, pre-ordered size gives it to the oldest waiting pre-orders and marks those orders ready.
+- Merch: an admin can upload photos and delete a variant; deleting one with open orders is refused with a clear message.
 - Supabase database backups and billing alerts are enabled.

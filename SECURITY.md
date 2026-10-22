@@ -12,9 +12,15 @@
 - `place_order` validates names, contact fields, schedule, order mode, quantities, availability and stock.
 - Prices, GST and delivery fees are recalculated from database menu records.
 - Repeated orders from the same mobile number are rate-limited.
-- Loyalty balances cannot be edited through the customer profile API.
+- Customers can edit only their saved name, mobile and hostel; order totals on their profile are written by a database trigger.
 - Payment claims remain `paid_unverified` until staff verification.
 - Payment and order status changes record timestamps and the verifying user.
+- Merch orders follow the same model as food orders: direct inserts, updates and deletes on `merch_orders` and `merch_order_items` are revoked, and `place_merch_order` is the only way in. It validates input, rate-limits per mobile number (3 orders per 5 minutes, at most 2 unpaid holds), locks the variant rows (`FOR UPDATE`, in a fixed order to avoid deadlocks) and recalculates every price and quantity on the server, so the browser can never set a price or oversell stock.
+- Staff may change only `status` and `payment_status` on a merch order (a column-level grant); totals, customer details and references are written by the functions. Only admins can create, edit or delete merch products and variants.
+- Merch stock is held for 30 minutes while a customer pays and is returned automatically (a scheduled job plus the cancel trigger), including when a payment is marked failed or refunded. A cancelled order can never be reopened, which prevents counting its stock twice.
+- Variants cannot be deleted while an open order depends on them, so a hold or waiting pre-order can never lose its stock link.
+- Merch photos live in a public bucket restricted to JPEG, PNG and WebP up to 5 MB; only admins can upload, replace or delete them, and the browser resizes images before upload.
+- The merch SKU overview view runs with `security_invoker` and returns rows only to staff and admins.
 - AWS container uses a read-only filesystem, dropped Linux capabilities, resource limits and log rotation.
 - Caddy provides automatic TLS, HSTS, CSP, clickjacking protection, MIME protection and a restrictive permissions policy.
 - EC2 bootstrap enables a deny-by-default firewall, SSH rate limiting, Fail2ban, unattended upgrades and kernel hardening.
@@ -33,4 +39,4 @@
 
 ## Remaining trust boundary
 
-UPI Intent and QR payments do not provide an automatic bank webhook. A customer clicking “I've paid” is a claim, not proof. The Owner Console deliberately treats it as `paid_unverified`. Automatic confirmation requires a payment-gateway integration with signed server-to-server webhooks.
+UPI Intent and QR payments do not provide an automatic bank webhook. A customer clicking “I've paid” is a claim, not proof. The Owner Console deliberately treats it as `paid_unverified`, for food and merch orders alike. For merch, the order code is added to the UPI payment note and the optional 12-digit reference is stored, so staff can match the credit in the bank app before marking the order paid and handing anything over. Refunds are manual: record them with “Mark refunded”, which also returns the stock. Automatic confirmation requires a payment-gateway integration with signed server-to-server webhooks.
