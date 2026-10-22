@@ -11,6 +11,9 @@ import Index from "./pages/Index";
 
 const Auth = lazy(() => import("./pages/Auth"));
 const OwnerConsole = lazy(() => import("./pages/OwnerConsole"));
+const MerchLayout = lazy(() => import("./pages/MerchLayout"));
+const Merch = lazy(() => import("./pages/Merch"));
+const MerchProduct = lazy(() => import("./pages/MerchProduct"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -43,8 +46,14 @@ const App = () => {
         <Suspense fallback={<div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route element={<MerchLayout />}>
+            <Route path="/merch" element={<Merch />} />
+            <Route path="/merch/:slug" element={<MerchProduct />} />
+          </Route>
           <Route path="/auth" element={<Auth />} />
           <Route path="/owner" element={<OwnerConsole />} />
+          {/* Merch management now lives in the owner console's Merch tabs. */}
+          <Route path="/owner/merch" element={<Navigate to="/owner" replace />} />
           <Route path="/admin" element={<Navigate to="/owner" replace />} />
           <Route path="/dashboard" element={<Navigate to="/owner" replace />} />
           <Route path="/privacy" element={<LegalPage slug="privacy" />} />
