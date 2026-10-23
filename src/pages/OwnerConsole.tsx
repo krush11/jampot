@@ -116,9 +116,9 @@ const emptyDraft: MenuDraft = {
   isAvailable: true,
 };
 
-type OwnerSection = "food" | "merch";
+type OwnerSection = "food" | "merch" | "general";
 
-const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; section: OwnerSection | "shared"; adminOnly?: boolean }> = [
+const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; section: OwnerSection; adminOnly?: boolean }> = [
   { id: "live", label: "Live Orders", icon: BellRing, section: "food" },
   { id: "jampot", label: "Jampot Menu", icon: UtensilsCrossed, section: "food" },
   { id: "bistro", label: "Bistro Menu", icon: Coffee, section: "food" },
@@ -127,12 +127,11 @@ const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; se
   { id: "analytics", label: "Analytics", icon: BarChart3, section: "food" },
   { id: "merch", label: "Products", icon: Shirt, section: "merch" },
   { id: "merchOrders", label: "Orders", icon: ShoppingBag, section: "merch" },
-  { id: "team", label: "Team", icon: Users, section: "shared", adminOnly: true },
-  { id: "settings", label: "Settings", icon: Settings, section: "shared" },
+  { id: "team", label: "Team", icon: Users, section: "general", adminOnly: true },
+  { id: "settings", label: "Settings", icon: Settings, section: "general" },
 ];
 
-const firstTabOf: Record<OwnerSection, OwnerTab> = { food: "live", merch: "merch" };
-const sectionOf = (tab: OwnerTab): OwnerSection | null => navItems.find((item) => item.id === tab)?.section === "merch" ? "merch" : navItems.find((item) => item.id === tab)?.section === "food" ? "food" : null;
+const sectionOf = (tab: OwnerTab): OwnerSection => navItems.find((item) => item.id === tab)?.section ?? "food";
 
 const statusTone: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800 border-amber-200",
@@ -205,13 +204,8 @@ const OwnerConsole: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<OwnerTab>("live");
-  // Shared tabs (Team, Settings) belong to neither side, so remember which side we were on.
-  const [section, setSection] = useState<OwnerSection>("food");
-  const switchTab = (tab: OwnerTab) => {
-    setActiveTab(tab);
-    const owner = sectionOf(tab);
-    if (owner) setSection(owner);
-  };
+  const section = sectionOf(activeTab);
+  const switchTab = (tab: OwnerTab) => setActiveTab(tab);
   const merch = useMerchData(role !== null);
   const [orders, setOrders] = useState<OwnerOrder[]>([]);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
@@ -364,7 +358,7 @@ const OwnerConsole: React.FC = () => {
     };
   }, [loadDelivery, loadOrders, loadStock, role]);
 
-  const visibleNav = navItems.filter((item) => (!item.adminOnly || role === "admin") && (item.section === "shared" || item.section === section));
+  const visibleNav = navItems.filter((item) => (!item.adminOnly || role === "admin") && item.section === section);
 
   const pendingOrders = useMemo(
     () => orders.filter((order) => ["pending", "preparing", "ready"].includes(order.status)),
@@ -696,7 +690,30 @@ const OwnerConsole: React.FC = () => {
               <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Café Jampot</span>
             </span>
           </button>
-          <Badge variant="outline" className="ml-auto hidden gap-1.5 sm:flex">
+          <div role="group" aria-label="Section" className="mx-auto inline-flex rounded-xl bg-muted p-1 sm:mx-0 sm:ml-4">
+            {([
+              { id: "food" as const, label: "Food", icon: UtensilsCrossed, badge: pendingOrders.length + orders.filter((order) => order.payment_status === "paid_unverified").length, first: "live" as const },
+              { id: "merch" as const, label: "Merch", icon: Shirt, badge: merch.toVerify, first: "merch" as const },
+              { id: "general" as const, label: "General", icon: Settings, badge: 0, first: (role === "admin" ? "team" : "settings") as OwnerTab },
+            ]).map((entry) => {
+              const SectionIcon = entry.icon;
+              const selected = section === entry.id;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={entry.label}
+                  onClick={() => { if (!selected) switchTab(entry.first); }}
+                  className={`flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors sm:gap-2 sm:px-4 ${selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  <SectionIcon className="h-4 w-4" /> <span className="hidden sm:inline">{entry.label}</span>
+                  {entry.badge > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">{entry.badge}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <Badge variant="outline" className="ml-auto hidden gap-1.5 md:flex">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> {role === "admin" ? "Administrator" : "Staff"}
           </Badge>
           <Button variant="ghost" size="icon" onClick={() => { void merch.reload(); void loadAll(true); }} disabled={refreshing} aria-label="Refresh owner console">
@@ -710,33 +727,6 @@ const OwnerConsole: React.FC = () => {
 
       <Tabs value={activeTab} onValueChange={(value) => switchTab(value as OwnerTab)}>
         <div className="sticky top-16 z-40 border-b border-border bg-background">
-          <div className="mx-auto max-w-[1500px] px-3 pt-2 sm:px-6">
-            <div role="group" aria-label="Section" className="inline-flex rounded-xl bg-muted p-1">
-              {([
-                { id: "food" as const, label: "Food", icon: UtensilsCrossed, badge: pendingOrders.length + orders.filter((order) => order.payment_status === "paid_unverified").length },
-                { id: "merch" as const, label: "Merch", icon: Shirt, badge: merch.toVerify },
-              ]).map((entry) => {
-                const SectionIcon = entry.icon;
-                const selected = section === entry.id;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setSection(entry.id);
-                      const current = navItems.find((item) => item.id === activeTab);
-                      if (current?.section !== "shared") setActiveTab(firstTabOf[entry.id]);
-                    }}
-                    className={`flex min-h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-                  >
-                    <SectionIcon className="h-4 w-4" /> {entry.label}
-                    {entry.badge > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">{entry.badge}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
           <div className="category-scroll mx-auto max-w-[1500px] overflow-x-auto px-3 py-2 sm:px-6">
             <TabsList className="h-auto w-max gap-1 bg-transparent p-0">
               {visibleNav.map((item) => {

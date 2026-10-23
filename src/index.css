@@ -164,12 +164,6 @@
         background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.6) 100%);
     }
 
-    .menu-card:hover {
-        box-shadow: 0 4px 12px hsl(282 30% 18% / 0.08), 0 14px 34px hsl(282 30% 18% / 0.16);
-        transform: translateY(-4px);
-        border-color: hsl(var(--primary) / 0.35);
-    }
-
     .category-pill {
         @apply px-4 py-2 min-h-10 rounded-full text-sm font-medium transition-all duration-200 border border-border;
     }

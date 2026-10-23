@@ -94,7 +94,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
         </div>
 
         <div className="flex-1">
-          <h3 className="font-display text-lg font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-primary">
+          <h3 className="font-display text-lg font-bold leading-tight tracking-tight text-foreground">
             {item.name}
           </h3>
           {item.description && (
