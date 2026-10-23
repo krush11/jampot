@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
-  Package,
   Pencil,
   Plus,
   RefreshCw,
@@ -56,7 +55,7 @@ import { useMerchData } from "@/pages/owner/merch/useMerchData";
 import { foodCode } from "@/lib/orderCode";
 
 type OwnerRole = "admin" | "staff";
-type OwnerTab = "live" | "jampot" | "bistro" | "merch" | "merchOrders" | "stock" | "payments" | "analytics" | "team" | "settings";
+type OwnerTab = "live" | "jampot" | "bistro" | "merch" | "merchOrders" | "payments" | "analytics" | "team" | "settings";
 type OrderStatus = "pending" | "preparing" | "ready" | "completed" | "cancelled";
 type PaymentStatus = "unpaid" | "paid_unverified" | "paid" | "failed" | "refunded";
 
@@ -124,7 +123,6 @@ const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; se
   { id: "live", label: "Live Orders", icon: BellRing, section: "food" },
   { id: "jampot", label: "Jampot Menu", icon: UtensilsCrossed, section: "food" },
   { id: "bistro", label: "Bistro Menu", icon: Coffee, section: "food" },
-  { id: "stock", label: "Stock", icon: Package, section: "food" },
   { id: "payments", label: "Payments", icon: CreditCard, section: "food" },
   { id: "analytics", label: "Analytics", icon: BarChart3, section: "food" },
   { id: "merch", label: "Products", icon: Shirt, section: "merch" },
@@ -154,7 +152,6 @@ const titleForTab: Record<OwnerTab, { title: string; description: string }> = {
   bistro: { title: "Bistro menu", description: "Coffee and desserts, managed separately." },
   merch: { title: "Merch products & stock", description: "One row per product, sizes rolled up. Set one expected arrival date per SKU and record stock as it lands." },
   merchOrders: { title: "Merch orders", description: "Confirm UPI payments, then hand over merch at the café." },
-  stock: { title: "Stock control", description: "Hide unavailable products instantly without deleting them." },
   payments: { title: "Payment verification", description: "Review UPI references and reconcile counter payments." },
   analytics: { title: "Sales analytics", description: "Revenue, customer and product performance." },
   team: { title: "Team access", description: "Approve staff and protect administrative access." },
@@ -221,9 +218,8 @@ const OwnerConsole: React.FC = () => {
   const [addons, setAddons] = useState<AddonRow[]>([]);
   const [addonDrafts, setAddonDrafts] = useState<AddonDraft[]>([]);
   const [removedAddons, setRemovedAddons] = useState<AddonDraft[]>([]);
-  const [stockSearch, setStockSearch] = useState("");
-  const [stockCategory, setStockCategory] = useState("all");
-  const [stockStatus, setStockStatus] = useState<"all" | "available" | "out">("all");
+  const [menuCategory, setMenuCategory] = useState("all");
+  const [menuStatus, setMenuStatus] = useState<"all" | "available" | "out">("all");
   const [analyticsFrom, setAnalyticsFrom] = useState(format(subDays(new Date(), 7), "yyyy-MM-dd"));
   const [analyticsTo, setAnalyticsTo] = useState(format(new Date(), "yyyy-MM-dd"));
   const [draft, setDraft] = useState<MenuDraft>(emptyDraft);
@@ -383,46 +379,6 @@ const OwnerConsole: React.FC = () => {
     addons.forEach((addon) => map.set(addon.menu_item_id, [...(map.get(addon.menu_item_id) ?? []), addon]));
     return map;
   }, [addons]);
-
-  const stockCategories = useMemo(
-    () => categories.filter((category) => category.id !== "all" && menuItems.some((item) => item.category === category.id)),
-    [menuItems],
-  );
-
-  const stockCounts = useMemo(() => {
-    const out = menuItems.filter((item) => stock[item.id] === false).length;
-    return { all: menuItems.length, out, available: menuItems.length - out };
-  }, [menuItems, stock]);
-
-  const filteredStockItems = useMemo(() => {
-    const query = stockSearch.trim().toLowerCase();
-    return menuItems.filter((item) => {
-      const available = stock[item.id] !== false;
-      if (stockStatus === "available" && !available) return false;
-      if (stockStatus === "out" && available) return false;
-      if (stockCategory !== "all" && item.category !== stockCategory) return false;
-      if (!query) return true;
-      const categoryName = categories.find((category) => category.id === item.category)?.name ?? "";
-      return item.name.toLowerCase().includes(query) || categoryName.toLowerCase().includes(query);
-    });
-  }, [menuItems, stock, stockSearch, stockCategory, stockStatus]);
-
-  // Add-ons follow the same filters as the items they belong to.
-  const filteredStockAddons = useMemo(() => {
-    const query = stockSearch.trim().toLowerCase();
-    const itemsById = new Map(menuItems.map((item) => [item.id, item]));
-    return addons.flatMap((addon) => {
-      const parent = itemsById.get(addon.menu_item_id);
-      if (!parent) return [];
-      if (stockStatus === "available" && !addon.is_available) return [];
-      if (stockStatus === "out" && addon.is_available) return [];
-      if (stockCategory !== "all" && parent.category !== stockCategory) return [];
-      if (query && !addon.name.toLowerCase().includes(query) && !parent.name.toLowerCase().includes(query)) return [];
-      return [{ addon, parent }];
-    });
-  }, [addons, menuItems, stockSearch, stockCategory, stockStatus]);
-
-  const stockFiltersActive = stockSearch.trim() !== "" || stockCategory !== "all" || stockStatus !== "all";
 
   const filteredPayments = useMemo(() => {
     const query = paymentSearch.trim().toLowerCase();
@@ -644,8 +600,21 @@ const OwnerConsole: React.FC = () => {
   if (!role) return null;
 
   const renderMenuTab = (bistro: boolean) => {
-    const filtered = menuItems.filter((item) => isBistroCategory(item.category) === bistro)
-      .filter((item) => item.name.toLowerCase().includes(menuSearch.toLowerCase()));
+    const query = menuSearch.trim().toLowerCase();
+    const inMenu = menuItems.filter((item) => isBistroCategory(item.category) === bistro);
+    const menuCategories = categories.filter((category) => category.id !== "all" && inMenu.some((item) => item.category === category.id));
+    const isInStock = (item: OwnerMenuItem) => stock[item.id] !== false;
+    const outCount = inMenu.filter((item) => !isInStock(item)).length;
+    const filtered = inMenu.filter((item) => {
+      if (menuStatus === "available" && !isInStock(item)) return false;
+      if (menuStatus === "out" && isInStock(item)) return false;
+      if (menuCategory !== "all" && item.category !== menuCategory) return false;
+      if (!query) return true;
+      const categoryName = categories.find((category) => category.id === item.category)?.name ?? "";
+      return item.name.toLowerCase().includes(query) || categoryName.toLowerCase().includes(query);
+    });
+    const filtersActive = query !== "" || menuCategory !== "all" || menuStatus !== "all";
+
     return (
       <div className="space-y-5">
         {!menuDbReady && (
@@ -653,53 +622,140 @@ const OwnerConsole: React.FC = () => {
             <strong>Database menu migration pending.</strong> The approved menu is shown for review, but editing is locked until production migrations are applied.
           </div>
         )}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={menuSearch} onChange={(event) => setMenuSearch(event.target.value)} placeholder="Search this menu…" className="pl-9" />
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative w-full lg:max-w-sm">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              type="search"
+              value={menuSearch}
+              onChange={(event) => setMenuSearch(event.target.value)}
+              placeholder="Search items or categories…"
+              aria-label="Search this menu"
+              className="pl-9"
+            />
+          </div>
+          <select
+            value={menuCategory}
+            onChange={(event) => setMenuCategory(event.target.value)}
+            aria-label="Filter by category"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm lg:w-56"
+          >
+            <option value="all">All categories</option>
+            {menuCategories.map((category) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by availability">
+            {([
+              { id: "all", label: "All", count: inMenu.length },
+              { id: "available", label: "In stock", count: inMenu.length - outCount },
+              { id: "out", label: "Out of stock", count: outCount },
+            ] as const).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={menuStatus === option.id}
+                onClick={() => setMenuStatus(option.id)}
+                className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
+                  menuStatus === option.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                {option.label} <span className="tnum font-semibold">{option.count}</span>
+              </button>
+            ))}
           </div>
           {role === "admin" && (
-            <Button onClick={() => openNewItem(bistro)} disabled={!menuDbReady} className="gap-2">
+            <Button onClick={() => openNewItem(bistro)} disabled={!menuDbReady} className="gap-2 lg:ml-auto">
               <Plus className="h-4 w-4" /> Add item
             </Button>
           )}
         </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item) => (
-            <Card key={item.id} className="overflow-hidden">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`h-3 w-3 rounded-sm border-2 ${item.is_veg ? "border-emerald-600" : "border-red-600"}`} />
-                      <h3 className="truncate font-semibold">{item.name}</h3>
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {categories.find((category) => category.id === item.category)?.name || item.category}
-                      {addonsByItem.get(item.id)?.length ? ` · ${addonsByItem.get(item.id)?.length} ${addonsByItem.get(item.id)?.length === 1 ? "add-on" : "add-ons"}` : ""}
-                    </p>
-                  </div>
-                  <Badge variant={item.is_available ? "default" : "secondary"}>{item.is_available ? "Active" : "Archived"}</Badge>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t pt-3">
-                  <div className="font-bold tnum">
-                    {item.price_small != null ? `S ${money(item.price_small)} · L ${money(item.price_large)}` : money(item.price)}
-                  </div>
-                  {role === "admin" && (
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => openEditItem(item)} disabled={!menuDbReady} className="gap-1.5">
-                        <Pencil className="h-3.5 w-3.5" /> Edit
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)} disabled={!menuDbReady} aria-label={`Delete ${item.name}`} className="text-destructive hover:text-destructive">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+
+        <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground" role="status" aria-live="polite">
+          <span>Showing {filtered.length} of {inMenu.length} {inMenu.length === 1 ? "item" : "items"}</span>
+          {filtersActive && (
+            <Button variant="ghost" size="sm" onClick={() => { setMenuSearch(""); setMenuCategory("all"); setMenuStatus("all"); }}>
+              Clear filters
+            </Button>
+          )}
         </div>
+
+        {filtered.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No items match these filters.</p>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((item) => {
+              const available = isInStock(item);
+              const itemAddons = addonsByItem.get(item.id) ?? [];
+              return (
+                <Card key={item.id} className="overflow-hidden">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className={`h-3 w-3 shrink-0 rounded-sm border-2 ${item.is_veg ? "border-emerald-600" : "border-red-600"}`} />
+                          <h3 className={`truncate font-semibold ${available ? "" : "text-muted-foreground line-through"}`}>{item.name}</h3>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {categories.find((category) => category.id === item.category)?.name || item.category}
+                          {itemAddons.length ? ` · ${itemAddons.length} ${itemAddons.length === 1 ? "add-on" : "add-ons"}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <Badge variant={item.is_available ? "default" : "secondary"}>{item.is_available ? "Active" : "Archived"}</Badge>
+                        {!available && <Badge variant="outline" className="border-red-200 text-red-700">Out of stock</Badge>}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3">
+                      <div className="font-bold tnum">
+                        {item.price_small != null ? `S ${money(item.price_small)} · L ${money(item.price_large)}` : money(item.price)}
+                      </div>
+                      <label className="flex items-center gap-2 text-sm font-medium">
+                        In stock
+                        <Switch
+                          checked={available}
+                          onCheckedChange={(checked) => updateStock(item, checked)}
+                          disabled={updatingId === item.id || !menuDbReady}
+                          aria-label={`${item.name} in stock`}
+                        />
+                      </label>
+                    </div>
+
+                    {itemAddons.length > 0 && (
+                      <ul className="mt-3 space-y-1.5 rounded-xl bg-muted/60 p-3" aria-label={`${item.name} add-ons`}>
+                        {itemAddons.map((addon) => (
+                          <li key={addon.id} className="flex items-center justify-between gap-3 text-sm">
+                            <span className={`min-w-0 truncate ${addon.is_available ? "" : "text-muted-foreground line-through"}`}>
+                              {addon.name} <span className="text-xs text-muted-foreground tnum">{money(addon.price)}</span>
+                            </span>
+                            <Switch
+                              checked={addon.is_available}
+                              onCheckedChange={(checked) => setAddonAvailability(addon, checked)}
+                              disabled={updatingId === addon.id}
+                              aria-label={`${addon.name} available on ${item.name}`}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {role === "admin" && (
+                      <div className="mt-3 flex gap-2">
+                        <Button size="sm" variant="outline" onClick={() => openEditItem(item)} disabled={!menuDbReady} className="flex-1 gap-1.5">
+                          <Pencil className="h-3.5 w-3.5" /> Edit
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)} disabled={!menuDbReady} className="flex-1 gap-1.5 text-destructive hover:text-destructive">
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   };
@@ -831,117 +887,6 @@ const OwnerConsole: React.FC = () => {
           </TabsContent>
           <TabsContent value="merchOrders">
             <MerchOrders orders={merch.orders} onChanged={merch.reload} />
-          </TabsContent>
-
-          <TabsContent value="stock" className="space-y-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div className="relative w-full lg:max-w-sm">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input
-                  type="search"
-                  value={stockSearch}
-                  onChange={(event) => setStockSearch(event.target.value)}
-                  placeholder="Search items or categories…"
-                  aria-label="Search stock"
-                  className="pl-9"
-                />
-              </div>
-              <select
-                value={stockCategory}
-                onChange={(event) => setStockCategory(event.target.value)}
-                aria-label="Filter by category"
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm lg:w-56"
-              >
-                <option value="all">All categories</option>
-                <optgroup label="Jampot menu">
-                  {stockCategories.filter((category) => !isBistroCategory(category.id)).map((category) => (
-                    <option key={category.id} value={category.id}>{category.name}</option>
-                  ))}
-                </optgroup>
-                <optgroup label="Bistro menu">
-                  {stockCategories.filter((category) => isBistroCategory(category.id)).map((category) => (
-                    <option key={category.id} value={category.id}>{category.name}</option>
-                  ))}
-                </optgroup>
-              </select>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by availability">
-                {([
-                  { id: "all", label: "All", count: stockCounts.all },
-                  { id: "available", label: "In stock", count: stockCounts.available },
-                  { id: "out", label: "Out of stock", count: stockCounts.out },
-                ] as const).map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={stockStatus === option.id}
-                    onClick={() => setStockStatus(option.id)}
-                    className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-                      stockStatus === option.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40"
-                    }`}
-                  >
-                    {option.label} <span className="tnum font-semibold">{option.count}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground" role="status" aria-live="polite">
-              <span>
-                Showing {filteredStockItems.length} of {menuItems.length} {menuItems.length === 1 ? "item" : "items"}
-              </span>
-              {stockFiltersActive && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setStockSearch("");
-                    setStockCategory("all");
-                    setStockStatus("all");
-                  }}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </div>
-
-            {filteredStockItems.length === 0 ? (
-              <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No items match these filters.</p>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {filteredStockItems.map((item) => {
-                  const available = stock[item.id] !== false;
-                  return (
-                    <Card key={item.id}><CardContent className="flex items-center justify-between gap-4 p-4"><div className="min-w-0"><p className={`truncate font-medium ${available ? "" : "line-through text-muted-foreground"}`}>{item.name}</p><p className="text-xs text-muted-foreground">{categories.find((category) => category.id === item.category)?.name}</p></div><Switch checked={available} onCheckedChange={(checked) => updateStock(item, checked)} disabled={updatingId === item.id || !menuDbReady} aria-label={`${available ? "Mark" : "Restore"} ${item.name} ${available ? "out of stock" : "in stock"}`} /></CardContent></Card>
-                  );
-                })}
-              </div>
-            )}
-
-            {filteredStockAddons.length > 0 && (
-              <section className="space-y-3 pt-2" aria-labelledby="stock-addons-heading">
-                <h2 id="stock-addons-heading" className="font-display text-xl font-bold tracking-tight">
-                  Add-ons <span className="text-sm font-normal text-muted-foreground tnum">({filteredStockAddons.length})</span>
-                </h2>
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {filteredStockAddons.map(({ addon, parent }) => (
-                    <Card key={addon.id}>
-                      <CardContent className="flex items-center justify-between gap-4 p-4">
-                        <div className="min-w-0">
-                          <p className={`truncate font-medium ${addon.is_available ? "" : "line-through text-muted-foreground"}`}>{addon.name}</p>
-                          <p className="truncate text-xs text-muted-foreground">on {parent.name} · {money(addon.price)}</p>
-                        </div>
-                        <Switch
-                          checked={addon.is_available}
-                          onCheckedChange={(checked) => setAddonAvailability(addon, checked)}
-                          disabled={updatingId === addon.id}
-                          aria-label={`${addon.is_available ? "Switch off" : "Switch on"} ${addon.name} for ${parent.name}`}
-                        />
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </section>
-            )}
           </TabsContent>
 
           <TabsContent value="payments" className="space-y-4">
