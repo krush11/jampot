@@ -110,7 +110,7 @@ For updates, pull or copy the new code and run `./deploy/deploy.sh` again.
 - UPI orders enter `paid_unverified` and require owner verification.
 - Out-of-stock toggles hide products from checkout.
 - Jampot and Bistro menu management stay separated.
-- Add-ons: a dish with add-ons shows Customise, ticking an add-on raises the price shown, and the order stores the add-on names and the server-calculated price. Switching an add-on off on its menu card removes it from the public menu.
+- Add-ons: a dish with add-ons shows Customise, ticking an add-on raises the price shown, and the order stores the add-on names and the server-calculated price. Marking an add-on unavailable in the item editor removes it from the public menu.
 - Merch: `/merch` lists products, a product page opens by its address, and the cart survives a refresh.
 - Merch: reserving an order drops the stock immediately, the pay screen counts down from 30 minutes, and "I've paid" moves the order to `paid_unverified` in **Merch Orders**.
 - Merch: an unpaid hold's stock returns within about a minute of expiring (confirms the `pg_cron` job is running).
