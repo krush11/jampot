@@ -8,11 +8,13 @@ export const addonSignature = (addonIds: string[]): string => [...new Set(addonI
 
 /**
  * Identifies one cart line. Two lines are the same line only when they are the
- * same item (and size) with exactly the same add-ons; otherwise they are
+ * same item (and variant) with exactly the same add-ons; otherwise they are
  * separate lines, each with its own quantity.
  */
-export const cartLineKey = (itemId: string, addonIds: string[]): string =>
-  addonIds.length > 0 ? `${itemId}~${addonSignature(addonIds)}` : itemId;
+export const cartLineKey = (itemId: string, addonIds: string[], variantId?: string): string => {
+  const base = variantId ? `${itemId}@${variantId}` : itemId;
+  return addonIds.length > 0 ? `${base}~${addonSignature(addonIds)}` : base;
+};
 
 export const addonsTotal = (addons: Pick<MenuAddon, "price">[]): number =>
   addons.reduce((sum, addon) => sum + Number(addon.price), 0);

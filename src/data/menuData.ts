@@ -6,16 +6,23 @@ export interface MenuAddon {
   isVeg: boolean;
 }
 
-export interface MenuItem {
+/** One way to buy an item, e.g. "Regular" for 80 or "Family pack" for 150. */
+export interface MenuVariant {
   id: string;
   name: string;
   price: number;
-  priceSmall?: number;
-  priceLarge?: number;
+}
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  /** Unused (0) when the item has variants; the chosen variant sets the price. */
+  price: number;
   category: string;
   description?: string;
   isVeg: boolean;
-  hasVariants?: boolean;
+  /** When present, the customer must pick one; each has its own price. */
+  variants?: MenuVariant[];
   priceLabel?: string;
   orderable?: boolean;
   /** Add-ons customers can choose for this item (loaded from the database). */
@@ -60,6 +67,12 @@ export const categories: MenuCategory[] = [
 const id = (number: number) =>
   `00000000-0000-4000-8000-${number.toString().padStart(12, "0")}`;
 
+/** Offline fallback for items that were sold as Small / Large. Real variants come from the database. */
+const localVariants = (itemNumber: number, small: number, large: number): MenuVariant[] => [
+  { id: `local-${itemNumber}-small`, name: "Small", price: small },
+  { id: `local-${itemNumber}-large`, name: "Large", price: large },
+];
+
 export const menuItems: MenuItem[] = [
   // Coffee Bar
   { id: id(1), name: "Espresso", price: 30, category: "coffee", description: "35 ml · Espresso", isVeg: true },
@@ -80,8 +93,8 @@ export const menuItems: MenuItem[] = [
   { id: id(14), name: "Choco Lava Cake", price: 80, category: "desserts", isVeg: true },
 
   // Fries & Munchies
-  { id: id(15), name: "Salted Fries", price: 0, priceSmall: 70, priceLarge: 120, category: "fries-munchies", isVeg: true, hasVariants: true },
-  { id: id(16), name: "Peri Peri Fries", price: 0, priceSmall: 90, priceLarge: 140, category: "fries-munchies", isVeg: true, hasVariants: true },
+  { id: id(15), name: "Salted Fries", price: 0, variants: localVariants(15, 70, 120), category: "fries-munchies", isVeg: true },
+  { id: id(16), name: "Peri Peri Fries", price: 0, variants: localVariants(16, 90, 140), category: "fries-munchies", isVeg: true },
   { id: id(17), name: "Cheesey Fries", price: 150, category: "fries-munchies", isVeg: true },
   { id: id(18), name: "Cheesey Peri Peri Fries", price: 160, category: "fries-munchies", isVeg: true },
   { id: id(19), name: "Honey Chilli Fries", price: 150, category: "fries-munchies", isVeg: true },
@@ -149,10 +162,10 @@ export const menuItems: MenuItem[] = [
   { id: id(73), name: "Chicken Schezwan Fried Rice", price: 180, category: "chinese", isVeg: false },
 
   // Momos
-  { id: id(74), name: "Veg Steamed Momos", price: 0, priceSmall: 70, priceLarge: 100, category: "momos", isVeg: true, hasVariants: true },
-  { id: id(75), name: "Chicken Steamed Momos", price: 0, priceSmall: 90, priceLarge: 130, category: "momos", isVeg: false, hasVariants: true },
-  { id: id(76), name: "Veg Fried Momos", price: 0, priceSmall: 90, priceLarge: 120, category: "momos", isVeg: true, hasVariants: true },
-  { id: id(77), name: "Chicken Fried Momos", price: 0, priceSmall: 110, priceLarge: 150, category: "momos", isVeg: false, hasVariants: true },
+  { id: id(74), name: "Veg Steamed Momos", price: 0, variants: localVariants(74, 70, 100), category: "momos", isVeg: true },
+  { id: id(75), name: "Chicken Steamed Momos", price: 0, variants: localVariants(75, 90, 130), category: "momos", isVeg: false },
+  { id: id(76), name: "Veg Fried Momos", price: 0, variants: localVariants(76, 90, 120), category: "momos", isVeg: true },
+  { id: id(77), name: "Chicken Fried Momos", price: 0, variants: localVariants(77, 110, 150), category: "momos", isVeg: false },
   { id: id(78), name: "Veg Kurkure Momos", price: 110, category: "momos", isVeg: true },
   { id: id(79), name: "Chicken Kurkure Momos", price: 130, category: "momos", isVeg: false },
   { id: id(80), name: "Veg Chilli Pan Fried Momos", price: 110, category: "momos", isVeg: true },

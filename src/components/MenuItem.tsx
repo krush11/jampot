@@ -3,6 +3,8 @@ import { MenuItem as MenuItemType } from '@/data/menuData';
 import { useCart } from '@/context/CartContext';
 import VegMark from '@/components/VegMark';
 import CustomiseDialog from '@/components/CustomiseDialog';
+import { itemHasVariants, startingPrice } from '@/lib/variants';
+import type { MenuVariant } from '@/data/menuData';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +28,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
   // Items with add-ons open the customise dialog instead of adding straight away.
   const hasAddons = (item.addons?.length ?? 0) > 0;
   const inCartCount = items
-    .filter((i) => i.id === item.id || i.id.startsWith(`${item.id}-`))
+    .filter((i) => i.id === item.id)
     .reduce((sum, i) => sum + i.quantity, 0);
 
   const customiseButton = (
@@ -69,14 +71,10 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
     );
   };
 
-  const addVariant = (displayPrice: number, label: 'Small' | 'Large') => {
-    const cartItemId = `${item.id}-${label.toLowerCase()}`;
-    addItem({
-      ...item,
-      id: cartItemId,
-      price: displayPrice,
-      name: `${item.name} (${label})`,
-    });
+  const hasVariants = itemHasVariants(item);
+
+  const addVariant = (variant: MenuVariant) => {
+    addItem({ ...item, price: variant.price, name: `${item.name} (${variant.name})` }, { variant });
     setVariantDialogOpen(false);
   };
 
@@ -105,10 +103,10 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3.5">
-          {item.hasVariants ? (
+          {hasVariants ? (
             <>
               <span className="text-[15px] font-bold tnum text-foreground">
-                Starts @ ₹{item.priceSmall ?? item.priceLarge}
+                Starts @ ₹{startingPrice(item.variants ?? [])}
               </span>
               {canOrder && (hasAddons ? customiseButton : (
               <button
@@ -138,51 +136,35 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
       </article>
 
       {hasAddons && canOrder && (
-        <CustomiseDialog item={item} open={customiseOpen} onOpenChange={setCustomiseOpen} onAdd={(line, addons) => addItem(line, { addons })} />
+        <CustomiseDialog item={item} open={customiseOpen} onOpenChange={setCustomiseOpen} onAdd={(line, addons, variant) => addItem(line, { addons, variant })} />
       )}
 
-      {item.hasVariants && !hasAddons && canOrder && (
+      {hasVariants && !hasAddons && canOrder && (
         <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
           <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/15 p-6">
             <DialogHeader className="pr-8 text-left">
               <div className="mb-2">
                 <VegMark veg={item.isVeg} />
               </div>
-              <DialogTitle className="font-display text-2xl">Choose a size</DialogTitle>
+              <DialogTitle className="font-display text-2xl">Choose an option</DialogTitle>
               <DialogDescription>
                 {item.name} · Select one to add to your cart.
               </DialogDescription>
             </DialogHeader>
 
             <div className="mt-2 grid gap-3">
-              {item.priceSmall !== undefined && (
+              {(item.variants ?? []).map((variant) => (
                 <button
+                  key={variant.id}
                   type="button"
-                  aria-label={`Add ${item.name} Small for ₹${item.priceSmall}`}
-                  onClick={() => addVariant(item.priceSmall!, 'Small')}
-                  className="group flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-4 text-left transition-all hover:border-primary hover:shadow-[var(--shadow-soft)]"
+                  aria-label={`Add ${item.name} ${variant.name} for ₹${variant.price}`}
+                  onClick={() => addVariant(variant)}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-left transition-colors hover:border-primary"
                 >
-                  <span>
-                    <span className="block font-display text-lg font-bold">Small</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">Single serving</span>
-                  </span>
-                  <span className="text-xl font-bold tnum text-primary">₹{item.priceSmall}</span>
+                  <span className="block min-w-0 font-display text-lg font-bold">{variant.name}</span>
+                  <span className="text-xl font-bold tnum text-primary">₹{variant.price}</span>
                 </button>
-              )}
-              {item.priceLarge !== undefined && (
-                <button
-                  type="button"
-                  aria-label={`Add ${item.name} Large for ₹${item.priceLarge}`}
-                  onClick={() => addVariant(item.priceLarge!, 'Large')}
-                  className="group flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-4 text-left transition-all hover:border-primary hover:shadow-[var(--shadow-soft)]"
-                >
-                  <span>
-                    <span className="block font-display text-lg font-bold">Large</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">For a bigger appetite</span>
-                  </span>
-                  <span className="text-xl font-bold tnum text-primary">₹{item.priceLarge}</span>
-                </button>
-              )}
+              ))}
             </div>
           </DialogContent>
         </Dialog>

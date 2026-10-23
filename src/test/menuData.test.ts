@@ -38,9 +38,10 @@ describe("August 2026 PDF menu", () => {
 
   it("preserves size variants and non-orderable MRP pricing", () => {
     expect(menuItems.find((item) => item.name === "Salted Fries")).toMatchObject({
-      priceSmall: 70,
-      priceLarge: 120,
-      hasVariants: true,
+      variants: [
+        { name: "Small", price: 70 },
+        { name: "Large", price: 120 },
+      ],
     });
     expect(menuItems.find((item) => item.name === "Cold Drink")).toMatchObject({
       priceLabel: "MRP",

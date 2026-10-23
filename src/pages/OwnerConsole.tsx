@@ -50,6 +50,9 @@ import JampotMark from "@/components/JampotMark";
 import SkuOverview from "@/pages/owner/merch/SkuOverview";
 import MerchOrders from "@/pages/owner/merch/MerchOrders";
 import AddonsEditor from "@/pages/owner/AddonsEditor";
+import VariantsEditor from "@/pages/owner/VariantsEditor";
+import { summariseVariants } from "@/lib/variants";
+import { validateVariantDrafts, variantDraftFromRow, variantDraftsToRows, type VariantDraft, type VariantRow } from "@/lib/variantsAdmin";
 import { copyDrafts, draftFromRow, draftsToRows, validateAddonDrafts, type AddonDraft, type AddonRow } from "@/lib/addonsAdmin";
 import { useMerchData } from "@/pages/owner/merch/useMerchData";
 import { foodCode } from "@/lib/orderCode";
@@ -63,8 +66,6 @@ interface OwnerMenuItem {
   id: string;
   name: string;
   price: number;
-  price_small: number | null;
-  price_large: number | null;
   category: string;
   is_veg: boolean;
   is_available: boolean;
@@ -99,10 +100,7 @@ interface MenuDraft {
   name: string;
   category: string;
   price: string;
-  priceSmall: string;
-  priceLarge: string;
   isVeg: boolean;
-  hasVariants: boolean;
   isAvailable: boolean;
 }
 
@@ -110,10 +108,7 @@ const emptyDraft: MenuDraft = {
   name: "",
   category: "",
   price: "",
-  priceSmall: "",
-  priceLarge: "",
   isVeg: true,
-  hasVariants: false,
   isAvailable: true,
 };
 
@@ -185,8 +180,6 @@ const localMenuRows = (): OwnerMenuItem[] => localMenuItems.map((item) => ({
   id: item.id,
   name: item.name,
   price: item.price,
-  price_small: item.priceSmall ?? null,
-  price_large: item.priceLarge ?? null,
   category: item.category,
   is_veg: item.isVeg,
   is_available: item.orderable !== false,
@@ -218,6 +211,9 @@ const OwnerConsole: React.FC = () => {
   const [addons, setAddons] = useState<AddonRow[]>([]);
   const [addonDrafts, setAddonDrafts] = useState<AddonDraft[]>([]);
   const [removedAddons, setRemovedAddons] = useState<AddonDraft[]>([]);
+  const [variants, setVariants] = useState<VariantRow[]>([]);
+  const [variantDrafts, setVariantDrafts] = useState<VariantDraft[]>([]);
+  const [removedVariants, setRemovedVariants] = useState<VariantDraft[]>([]);
   const [menuCategory, setMenuCategory] = useState("all");
   const [menuStatus, setMenuStatus] = useState<"all" | "available" | "out">("all");
   const [analyticsFrom, setAnalyticsFrom] = useState(format(subDays(new Date(), 7), "yyyy-MM-dd"));
@@ -284,6 +280,12 @@ const OwnerConsole: React.FC = () => {
     setAddons((data || []).map((row) => ({ ...row, price: Number(row.price) })));
   }, []);
 
+  const loadVariants = useCallback(async () => {
+    const { data, error } = await supabase.from("menu_item_variants").select("*").order("sort_order").order("name");
+    if (error) throw error;
+    setVariants((data || []).map((row) => ({ ...row, price: Number(row.price) })));
+  }, []);
+
   const loadStock = useCallback(async () => {
     const { data, error } = await supabase.from("stock_status").select("item_id,is_available");
     if (error) throw error;
@@ -312,7 +314,7 @@ const OwnerConsole: React.FC = () => {
     if (quiet) setRefreshing(true);
     else setLoading(true);
     try {
-      await Promise.all([loadOrders(), loadMenu(), loadAddons(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
+      await Promise.all([loadOrders(), loadMenu(), loadAddons(), loadVariants(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not load owner data";
       toast({ title: "Owner console unavailable", description: message, variant: "destructive" });
@@ -320,7 +322,7 @@ const OwnerConsole: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [loadAddons, loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, role, toast]);
+  }, [loadAddons, loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, loadVariants, role, toast]);
 
   useEffect(() => {
     if (!role) return;
@@ -379,6 +381,12 @@ const OwnerConsole: React.FC = () => {
     addons.forEach((addon) => map.set(addon.menu_item_id, [...(map.get(addon.menu_item_id) ?? []), addon]));
     return map;
   }, [addons]);
+
+  const variantsByItem = useMemo(() => {
+    const map = new Map<string, VariantRow[]>();
+    variants.forEach((variant) => map.set(variant.menu_item_id, [...(map.get(variant.menu_item_id) ?? []), variant]));
+    return map;
+  }, [variants]);
 
   const filteredPayments = useMemo(() => {
     const query = paymentSearch.trim().toLowerCase();
@@ -453,14 +461,6 @@ const OwnerConsole: React.FC = () => {
     setUpdatingId(null);
   };
 
-  const setAddonAvailability = async (addon: AddonRow, available: boolean) => {
-    setUpdatingId(addon.id);
-    const { error } = await supabase.rpc("set_addon_availability", { p_addon_id: addon.id, p_available: available });
-    if (error) toast({ title: "Add-on update failed", description: error.message, variant: "destructive" });
-    else setAddons((current) => current.map((row) => (row.id === addon.id ? { ...row, is_available: available } : row)));
-    setUpdatingId(null);
-  };
-
   const updateDelivery = async (updates: Partial<typeof delivery>) => {
     if (!delivery.id) return;
     setUpdatingId("delivery");
@@ -475,6 +475,8 @@ const OwnerConsole: React.FC = () => {
     setDraft({ ...emptyDraft, category: bistro ? "coffee" : "fries-munchies" });
     setAddonDrafts([]);
     setRemovedAddons([]);
+    setVariantDrafts([]);
+    setRemovedVariants([]);
     setEditorOpen(true);
   };
 
@@ -484,14 +486,13 @@ const OwnerConsole: React.FC = () => {
       name: item.name,
       category: item.category,
       price: item.price ? String(item.price) : "",
-      priceSmall: item.price_small != null ? String(item.price_small) : "",
-      priceLarge: item.price_large != null ? String(item.price_large) : "",
       isVeg: item.is_veg,
-      hasVariants: item.price_small != null || item.price_large != null,
       isAvailable: item.is_available,
     });
     setAddonDrafts((addonsByItem.get(item.id) ?? []).map(draftFromRow));
     setRemovedAddons([]);
+    setVariantDrafts((variantsByItem.get(item.id) ?? []).map(variantDraftFromRow));
+    setRemovedVariants([]);
     setEditorOpen(true);
   };
 
@@ -502,10 +503,14 @@ const OwnerConsole: React.FC = () => {
       return;
     }
     const price = Number(draft.price || 0);
-    const small = draft.hasVariants ? Number(draft.priceSmall || 0) : null;
-    const large = draft.hasVariants ? Number(draft.priceLarge || 0) : null;
-    if ((!draft.hasVariants && price <= 0) || (draft.hasVariants && (!small || !large || small <= 0 || large <= 0))) {
+    const hasVariants = variantDrafts.length > 0;
+    if (!hasVariants && price <= 0) {
       toast({ title: "Enter valid prices", variant: "destructive" });
+      return;
+    }
+    const variantProblem = validateVariantDrafts(variantDrafts);
+    if (variantProblem) {
+      toast({ title: "Check the variants", description: variantProblem, variant: "destructive" });
       return;
     }
     const addonProblem = validateAddonDrafts(addonDrafts);
@@ -517,9 +522,8 @@ const OwnerConsole: React.FC = () => {
     const payload = {
       name: draft.name.trim(),
       category: draft.category,
-      price: draft.hasVariants ? 0 : price,
-      price_small: small,
-      price_large: large,
+      // With variants the chosen variant sets the price, so the item's own price is unused.
+      price: hasVariants ? 0 : price,
       is_veg: draft.isVeg,
       is_available: draft.isAvailable,
     };
@@ -531,6 +535,17 @@ const OwnerConsole: React.FC = () => {
       const inserted = await supabase.from("menu_items").insert(payload).select("id").single();
       saveError = inserted.error;
       itemId = inserted.data?.id;
+    }
+
+    // Variants are saved with the item the same way: removed ones deleted, the rest upserted in list order.
+    if (!saveError && itemId) {
+      const removedIds = removedVariants.flatMap((variant) => (variant.id ? [variant.id] : []));
+      if (removedIds.length) {
+        saveError = (await supabase.from("menu_item_variants").delete().in("id", removedIds)).error;
+      }
+      if (!saveError && variantDrafts.length) {
+        saveError = (await supabase.from("menu_item_variants").upsert(variantDraftsToRows(variantDrafts, itemId), { onConflict: "id" })).error;
+      }
     }
 
     // Add-ons are saved with the item: removed ones deleted, the rest upserted in list order.
@@ -548,7 +563,7 @@ const OwnerConsole: React.FC = () => {
     else {
       toast({ title: draft.id ? "Item updated" : "Item added" });
       setEditorOpen(false);
-      await Promise.all([loadMenu(), loadAddons()]);
+      await Promise.all([loadMenu(), loadAddons(), loadVariants()]);
     }
     setSaving(false);
   };
@@ -565,7 +580,7 @@ const OwnerConsole: React.FC = () => {
       await supabase.from("stock_status").delete().eq("item_id", target.id);
       toast({ title: "Item deleted", description: target.name });
       setDeleteTarget(null);
-      await Promise.all([loadMenu(), loadAddons()]);
+      await Promise.all([loadMenu(), loadAddons(), loadVariants()]);
     }
     setSaving(false);
   };
@@ -709,7 +724,7 @@ const OwnerConsole: React.FC = () => {
 
                     <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3">
                       <div className="font-bold tnum">
-                        {item.price_small != null ? `S ${money(item.price_small)} · L ${money(item.price_large)}` : money(item.price)}
+                        {(variantsByItem.get(item.id)?.length ?? 0) > 0 ? summariseVariants(variantsByItem.get(item.id) ?? []) : money(item.price)}
                       </div>
                       <label className="flex items-center gap-2 text-sm font-medium">
                         In stock
@@ -721,24 +736,6 @@ const OwnerConsole: React.FC = () => {
                         />
                       </label>
                     </div>
-
-                    {itemAddons.length > 0 && (
-                      <ul className="mt-3 space-y-1.5 rounded-xl bg-muted/60 p-3" aria-label={`${item.name} add-ons`}>
-                        {itemAddons.map((addon) => (
-                          <li key={addon.id} className="flex items-center justify-between gap-3 text-sm">
-                            <span className={`min-w-0 truncate ${addon.is_available ? "" : "text-muted-foreground line-through"}`}>
-                              {addon.name} <span className="text-xs text-muted-foreground tnum">{money(addon.price)}</span>
-                            </span>
-                            <Switch
-                              checked={addon.is_available}
-                              onCheckedChange={(checked) => setAddonAvailability(addon, checked)}
-                              disabled={updatingId === addon.id}
-                              aria-label={`${addon.name} available on ${item.name}`}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
 
                     {role === "admin" && (
                       <div className="mt-3 flex gap-2">
@@ -943,18 +940,17 @@ const OwnerConsole: React.FC = () => {
           <div className="grid gap-4 py-2">
             <div><Label>Name</Label><Input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} maxLength={120} /></div>
             <div><Label>Category</Label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}>{categories.filter((category) => category.id !== "all").map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
-            <div className="flex items-center justify-between rounded-xl border p-3"><Label>Small / Large variants</Label><Switch checked={draft.hasVariants} onCheckedChange={(checked) => setDraft((current) => ({ ...current, hasVariants: checked }))} /></div>
-            {draft.hasVariants ? <div className="grid grid-cols-2 gap-3"><div><Label>Small price</Label><Input type="number" min="1" value={draft.priceSmall} onChange={(event) => setDraft((current) => ({ ...current, priceSmall: event.target.value }))} /></div><div><Label>Large price</Label><Input type="number" min="1" value={draft.priceLarge} onChange={(event) => setDraft((current) => ({ ...current, priceLarge: event.target.value }))} /></div></div> : <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
+            {variantDrafts.length === 0 && <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
             <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label>Vegetarian</Label><Switch checked={draft.isVeg} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isVeg: checked }))} /></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
+            <VariantsEditor
+              drafts={variantDrafts}
+              onChange={setVariantDrafts}
+              onRemove={(variant) => setRemovedVariants((current) => [...current, variant])}
+            />
             <AddonsEditor
               drafts={addonDrafts}
               onChange={setAddonDrafts}
-              removed={removedAddons}
               onRemove={(addon) => setRemovedAddons((current) => [...current, addon])}
-              onUndoRemove={(addon) => {
-                setRemovedAddons((current) => current.filter((item) => item.key !== addon.key));
-                setAddonDrafts((current) => [...current, addon]);
-              }}
               copySources={menuItems
                 .filter((item) => item.id !== draft.id && (addonsByItem.get(item.id)?.length ?? 0) > 0)
                 .map((item) => ({ id: item.id, name: item.name, count: addonsByItem.get(item.id)?.length ?? 0 }))}

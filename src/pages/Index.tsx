@@ -23,6 +23,7 @@ import {
   itemMatchesExperience,
   MenuItem,
   MenuAddon,
+  MenuVariant,
   MenuExperience,
 } from "@/data/menuData";
 
@@ -124,11 +125,16 @@ const IndexContent: React.FC = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const [{ data, error }, addonResult] = await Promise.all([
+        const [{ data, error }, addonResult, variantResult] = await Promise.all([
           supabase.from("menu_items").select("*").eq("is_available", true),
           supabase
             .from("menu_item_addons")
             .select("id, menu_item_id, name, price, is_veg")
+            .order("sort_order")
+            .order("name"),
+          supabase
+            .from("menu_item_variants")
+            .select("id, menu_item_id, name, price")
             .order("sort_order")
             .order("name"),
         ]);
@@ -144,6 +150,15 @@ const IndexContent: React.FC = () => {
           addonsByItem.set(addon.menu_item_id, list);
         });
 
+        // Variants decide an item's price, so unlike add-ons a failed load is an error.
+        if (variantResult.error) throw variantResult.error;
+        const variantsByItem = new Map<string, MenuVariant[]>();
+        (variantResult.data ?? []).forEach((variant) => {
+          const list = variantsByItem.get(variant.menu_item_id) ?? [];
+          list.push({ id: variant.id, name: variant.name, price: Number(variant.price) });
+          variantsByItem.set(variant.menu_item_id, list);
+        });
+
         // Map database naming to the local menu shape. Until the matching
         // database migration is deployed, use the checked-in PDF menu so the
         // new menu can be reviewed locally without mutating production data.
@@ -152,11 +167,9 @@ const IndexContent: React.FC = () => {
           id: item.id,
           name: item.name,
           price: item.price,
-          priceSmall: item.price_small,
-          priceLarge: item.price_large,
           category: item.category,
           isVeg: item.is_veg,
-          hasVariants: !!(item.price_small || item.price_large),
+          variants: variantsByItem.get(item.id),
           addons: addonsByItem.get(item.id),
         }));
 

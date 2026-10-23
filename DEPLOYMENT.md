@@ -106,7 +106,7 @@ For updates, pull or copy the new code and run `./deploy/deploy.sh` again.
 - `/`, `/auth`, and `/owner` survive a direct refresh.
 - Unauthenticated visitors are redirected away from `/owner`.
 - Guest and signed-in orders appear in Live Orders.
-- Small/Large choices retain the correct variant and server-calculated price.
+- Item variants (owner-defined name and price, up to 8 per item) retain the chosen variant and the server-calculated price; an item with variants cannot be ordered without choosing one.
 - UPI orders enter `paid_unverified` and require owner verification.
 - Out-of-stock toggles hide products from checkout.
 - Jampot and Bistro menu management stay separated.

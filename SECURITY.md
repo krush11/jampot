@@ -22,6 +22,7 @@
 - Variants cannot be deleted while an open order depends on them, so an unpaid hold can never lose its stock link.
 - Showing interest is a security-definer function (`show_merch_interest`): visitors never touch the table. It accepts only sold-out, visible sizes, needs a valid mobile number (normalised to the last 10 digits so a person counts once however they type it), and allows at most 10 interests per number per day. Only staff can read the interest list and only admins can delete from it.
 - Merch photos live in a public bucket restricted to JPEG, PNG and WebP up to 5 MB; only admins can upload, replace or delete them, and the browser resizes images before upload.
+- Menu variants are priced on the server by id inside `place_order`: the browser sends the item id and variant id only, the variant must belong to that item, and an item that has variants cannot be ordered without one. Only admins can write variants.
 - Order tracking (`/track`) goes through the security-definer function `track_order`, the only anonymous read path to orders. It needs the order code (`F-xxxxxxxx` food, `M-xxxxxxxx` merch) AND the mobile number on the order, returns the same empty result for any miss (so codes can't be probed), limits lookups to 10 per mobile per minute, and returns only a customer-safe snapshot (no mobile, email or notes).
 - The merch SKU overview view runs with `security_invoker` and returns rows only to staff and admins.
 - AWS container uses a read-only filesystem, dropped Linux capabilities, resource limits and log rotation.

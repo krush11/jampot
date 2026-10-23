@@ -110,6 +110,44 @@ export type Database = {
           },
         ]
       }
+      menu_item_variants: {
+        Row: {
+          created_at: string
+          id: string
+          menu_item_id: string
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          menu_item_id: string
+          name: string
+          price: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_variants_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           category: string
@@ -119,8 +157,6 @@ export type Database = {
           is_veg: boolean
           name: string
           price: number
-          price_large: number | null
-          price_small: number | null
         }
         Insert: {
           category: string
@@ -130,8 +166,6 @@ export type Database = {
           is_veg?: boolean
           name: string
           price?: number
-          price_large?: number | null
-          price_small?: number | null
         }
         Update: {
           category?: string
@@ -141,8 +175,6 @@ export type Database = {
           is_veg?: boolean
           name?: string
           price?: number
-          price_large?: number | null
-          price_small?: number | null
         }
         Relationships: []
       }

@@ -14,16 +14,14 @@ export interface AddonCopySource {
 interface AddonsEditorProps {
   drafts: AddonDraft[];
   onChange: (drafts: AddonDraft[]) => void;
-  /** Saved add-ons taken out of the list; they're deleted when the item is saved. */
-  removed: AddonDraft[];
+  /** Called when a saved add-on is taken out of the list; it is deleted when the item is saved. */
   onRemove: (draft: AddonDraft) => void;
-  onUndoRemove: (draft: AddonDraft) => void;
   /** Other items that already have add-ons, to copy from. */
   copySources: AddonCopySource[];
   onCopyFrom: (itemId: string) => void;
 }
 
-const AddonsEditor: React.FC<AddonsEditorProps> = ({ drafts, onChange, removed, onRemove, onUndoRemove, copySources, onCopyFrom }) => {
+const AddonsEditor: React.FC<AddonsEditorProps> = ({ drafts, onChange, onRemove, copySources, onCopyFrom }) => {
   const [copyId, setCopyId] = useState("");
 
   const update = (key: string, patch: Partial<AddonDraft>) =>
@@ -85,22 +83,6 @@ const AddonsEditor: React.FC<AddonsEditorProps> = ({ drafts, onChange, removed, 
           </li>
         ))}
       </ul>
-
-      {removed.length > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" role="status">
-          <p className="mb-2 font-medium">{removed.length === 1 ? "1 add-on" : `${removed.length} add-ons`} will be deleted when you save:</p>
-          <ul className="flex flex-wrap gap-2">
-            {removed.map((draft) => (
-              <li key={draft.key} className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-background px-3 py-1">
-                <span className="font-medium">{draft.name || "Untitled"}</span>
-                <button type="button" className="min-h-8 rounded-full px-2 font-semibold text-primary hover:underline" onClick={() => onUndoRemove(draft)}>
-                  Undo
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {copySources.length > 0 && (
         <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center">

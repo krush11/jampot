@@ -148,7 +148,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
         p_customer_note: details.note.trim() || null,
         p_hostel_name: mode === "delivery" ? hostelName.trim() : null,
         // Add-ons travel as ids only; the server adds their prices.
-        p_items: items.map((item) => ({ id: item.id, quantity: item.quantity, addons: item.selectedAddons.map((addon) => addon.id) })),
+        p_items: items.map((item) => ({ id: item.id, variantId: item.variant?.id, quantity: item.quantity, addons: item.selectedAddons.map((addon) => addon.id) })),
         p_kitchen_eta: eta.etaMinutes,
         p_order_mode: mode,
         p_payment_method: paymentMethod,
@@ -377,7 +377,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
               </p>
               <ul className="space-y-1">
                 {items.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-3">
+                  <li key={item.lineId} className="flex justify-between gap-3">
                     <span className="min-w-0 truncate">{item.name} × {item.quantity}</span>
                     <span className="tnum">₹{item.price * item.quantity}</span>
                   </li>

@@ -1,23 +1,22 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { MenuAddon, MenuItem } from '@/data/menuData';
+import { MenuAddon, MenuItem, MenuVariant } from '@/data/menuData';
 import { addonsTotal, cartLineKey } from '@/lib/addons';
 
 export interface CartItem extends MenuItem {
   quantity: number;
-  /**
-   * Unique per item + size + add-ons. `id` stays the id the order function
-   * understands (the menu item id, with a size suffix for small/large).
-   */
+  /** Unique per item + variant + add-ons. `id` is always the menu item id the order function expects. */
   lineId: string;
-  /** Price of the item (size included) before any add-ons. */
+  /** The variant chosen for this line, when the item has variants. */
+  variant?: Pick<MenuVariant, 'id' | 'name'>;
+  /** Price of the item (variant included) before any add-ons. */
   basePrice: number;
   selectedAddons: MenuAddon[];
 }
 
 interface CartContextType {
   items: CartItem[];
-  /** `item.price` is the price of the chosen size; add-ons are added on top. */
-  addItem: (item: MenuItem, options?: { addons?: MenuAddon[] }) => void;
+  /** `item.price` is the price of the chosen variant; add-ons are added on top. */
+  addItem: (item: MenuItem, options?: { addons?: MenuAddon[]; variant?: Pick<MenuVariant, 'id' | 'name'> }) => void;
   removeItem: (lineId: string) => void;
   updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
@@ -32,7 +31,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const addItem: CartContextType['addItem'] = (item, options) => {
     const addons = options?.addons ?? [];
-    const lineId = cartLineKey(item.id, addons.map((addon) => addon.id));
+    const variant = options?.variant;
+    const lineId = cartLineKey(item.id, addons.map((addon) => addon.id), variant?.id);
 
     setItems(prev => {
       const existing = prev.find(line => line.lineId === lineId);
@@ -49,6 +49,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           price: item.price + addonsTotal(addons),
           basePrice: item.price,
           selectedAddons: addons,
+          variant,
           lineId,
           quantity: 1,
         },
