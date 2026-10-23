@@ -66,6 +66,39 @@ export type Database = {
         }
         Relationships: []
       }
+      menu_categories: {
+        Row: {
+          created_at: string
+          icon: string
+          id: string
+          menu: string
+          name: string
+          sort_order: number
+          station: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string
+          id: string
+          menu?: string
+          name: string
+          sort_order?: number
+          station?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string
+          id?: string
+          menu?: string
+          name?: string
+          sort_order?: number
+          station?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       menu_item_addons: {
         Row: {
           created_at: string
@@ -150,7 +183,7 @@ export type Database = {
       }
       menu_items: {
         Row: {
-          category: string
+          category: string | null
           created_at: string
           id: string
           is_available: boolean
@@ -159,7 +192,7 @@ export type Database = {
           price: number
         }
         Insert: {
-          category: string
+          category?: string | null
           created_at?: string
           id?: string
           is_available?: boolean
@@ -168,7 +201,7 @@ export type Database = {
           price?: number
         }
         Update: {
-          category?: string
+          category?: string | null
           created_at?: string
           id?: string
           is_available?: boolean
@@ -176,7 +209,15 @@ export type Database = {
           name?: string
           price?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_fkey"
+            columns: ["category"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       merch_interest: {
         Row: {

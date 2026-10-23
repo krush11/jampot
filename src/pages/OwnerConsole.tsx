@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  ListOrdered,
   Pencil,
   Plus,
   RefreshCw,
@@ -29,12 +30,14 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
 import {
-  categories,
-  isBistroCategory,
+  fallbackCategories,
+  type MenuCategory,
   isCurrentMenu,
   menuItems as localMenuItems,
 } from "@/data/menuData";
-import { stationForCategory, STATION_LABEL, isReleasedToKitchen, type Station } from "@/lib/kitchen";
+import { STATION_LABEL, isReleasedToKitchen, type Station } from "@/lib/kitchen";
+import { categoriesForMenu, categoryFromRow, menuOfCategory, resolveCategoryId, sortCategories, stationFor } from "@/lib/menuCategories";
+import CategoriesDialog from "@/pages/owner/CategoriesDialog";
 import { CAFE_UPI_ID, IS_UPI_CONFIGURED } from "@/lib/payment";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -66,7 +69,8 @@ interface OwnerMenuItem {
   id: string;
   name: string;
   price: number;
-  category: string;
+  /** Null (or an unknown id) means the item is listed under Others. */
+  category: string | null;
   is_veg: boolean;
   is_available: boolean;
   created_at?: string;
@@ -212,6 +216,8 @@ const OwnerConsole: React.FC = () => {
   const [addonDrafts, setAddonDrafts] = useState<AddonDraft[]>([]);
   const [removedAddons, setRemovedAddons] = useState<AddonDraft[]>([]);
   const [variants, setVariants] = useState<VariantRow[]>([]);
+  const [menuCategoryList, setMenuCategoryList] = useState<MenuCategory[]>(fallbackCategories);
+  const [categoriesOpen, setCategoriesOpen] = useState<"jampot" | "bistro" | null>(null);
   const [variantDrafts, setVariantDrafts] = useState<VariantDraft[]>([]);
   const [removedVariants, setRemovedVariants] = useState<VariantDraft[]>([]);
   const [menuCategory, setMenuCategory] = useState("all");
@@ -280,6 +286,12 @@ const OwnerConsole: React.FC = () => {
     setAddons((data || []).map((row) => ({ ...row, price: Number(row.price) })));
   }, []);
 
+  const loadCategories = useCallback(async () => {
+    const { data, error } = await supabase.from("menu_categories").select("id, name, icon, menu, station, sort_order");
+    if (error) throw error;
+    if (data && data.length > 0) setMenuCategoryList(data.map(categoryFromRow));
+  }, []);
+
   const loadVariants = useCallback(async () => {
     const { data, error } = await supabase.from("menu_item_variants").select("*").order("sort_order").order("name");
     if (error) throw error;
@@ -314,7 +326,7 @@ const OwnerConsole: React.FC = () => {
     if (quiet) setRefreshing(true);
     else setLoading(true);
     try {
-      await Promise.all([loadOrders(), loadMenu(), loadAddons(), loadVariants(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
+      await Promise.all([loadOrders(), loadMenu(), loadCategories(), loadAddons(), loadVariants(), loadStock(), loadDelivery(), ...(role === "admin" ? [loadTeam()] : [])]);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not load owner data";
       toast({ title: "Owner console unavailable", description: message, variant: "destructive" });
@@ -322,7 +334,7 @@ const OwnerConsole: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [loadAddons, loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, loadVariants, role, toast]);
+  }, [loadAddons, loadCategories, loadDelivery, loadMenu, loadOrders, loadStock, loadTeam, loadVariants, role, toast]);
 
   useEffect(() => {
     if (!role) return;
@@ -472,7 +484,7 @@ const OwnerConsole: React.FC = () => {
   };
 
   const openNewItem = (bistro: boolean) => {
-    setDraft({ ...emptyDraft, category: bistro ? "coffee" : "fries-munchies" });
+    setDraft({ ...emptyDraft, category: sortCategories(menuCategoryList.filter((category) => category.menu === (bistro ? "bistro" : "jampot")))[0]?.id ?? "" });
     setAddonDrafts([]);
     setRemovedAddons([]);
     setVariantDrafts([]);
@@ -484,7 +496,7 @@ const OwnerConsole: React.FC = () => {
     setDraft({
       id: item.id,
       name: item.name,
-      category: item.category,
+      category: item.category && menuCategoryList.some((category) => category.id === item.category) ? item.category : "",
       price: item.price ? String(item.price) : "",
       isVeg: item.is_veg,
       isAvailable: item.is_available,
@@ -498,7 +510,7 @@ const OwnerConsole: React.FC = () => {
 
   const saveMenuItem = async () => {
     if (role !== "admin" || !menuDbReady) return;
-    if (draft.name.trim().length < 2 || !draft.category) {
+    if (draft.name.trim().length < 2) {
       toast({ title: "Missing menu details", variant: "destructive" });
       return;
     }
@@ -521,7 +533,8 @@ const OwnerConsole: React.FC = () => {
     setSaving(true);
     const payload = {
       name: draft.name.trim(),
-      category: draft.category,
+      // No category means the item is listed under Others.
+      category: draft.category || null,
       // With variants the chosen variant sets the price, so the item's own price is unused.
       price: hasVariants ? 0 : price,
       is_veg: draft.isVeg,
@@ -616,18 +629,22 @@ const OwnerConsole: React.FC = () => {
 
   const renderMenuTab = (bistro: boolean) => {
     const query = menuSearch.trim().toLowerCase();
-    const inMenu = menuItems.filter((item) => isBistroCategory(item.category) === bistro);
-    const menuCategories = categories.filter((category) => category.id !== "all" && inMenu.some((item) => item.category === category.id));
+    const menu = bistro ? "bistro" : "jampot";
+    const categoryOf = (item: OwnerMenuItem) => resolveCategoryId(item.category, menuCategoryList);
+    const inMenu = menuItems.filter((item) => menuOfCategory(categoryOf(item), menuCategoryList) === menu);
+    // The menu's categories in order, Others last (only when something is in it).
+    const menuCategories = categoriesForMenu(menuCategoryList, menu, inMenu.map(categoryOf));
+    const position = new Map(menuCategories.map((category, index) => [category.id, index]));
+    const categoryName = (item: OwnerMenuItem) => menuCategories.find((category) => category.id === categoryOf(item))?.name ?? "Others";
     const isInStock = (item: OwnerMenuItem) => stock[item.id] !== false;
     const outCount = inMenu.filter((item) => !isInStock(item)).length;
     const filtered = inMenu.filter((item) => {
       if (menuStatus === "available" && !isInStock(item)) return false;
       if (menuStatus === "out" && isInStock(item)) return false;
-      if (menuCategory !== "all" && item.category !== menuCategory) return false;
+      if (menuCategory !== "all" && categoryOf(item) !== menuCategory) return false;
       if (!query) return true;
-      const categoryName = categories.find((category) => category.id === item.category)?.name ?? "";
-      return item.name.toLowerCase().includes(query) || categoryName.toLowerCase().includes(query);
-    });
+      return item.name.toLowerCase().includes(query) || categoryName(item).toLowerCase().includes(query);
+    }).sort((a, b) => (position.get(categoryOf(a)) ?? 0) - (position.get(categoryOf(b)) ?? 0) || a.name.localeCompare(b.name));
     const filtersActive = query !== "" || menuCategory !== "all" || menuStatus !== "all";
 
     return (
@@ -680,9 +697,14 @@ const OwnerConsole: React.FC = () => {
             ))}
           </div>
           {role === "admin" && (
-            <Button onClick={() => openNewItem(bistro)} disabled={!menuDbReady} className="gap-2 lg:ml-auto">
-              <Plus className="h-4 w-4" /> Add item
-            </Button>
+            <div className="flex gap-2 lg:ml-auto">
+              <Button variant="outline" onClick={() => setCategoriesOpen(menu)} disabled={!menuDbReady} className="gap-2">
+                <ListOrdered className="h-4 w-4" /> Manage categories
+              </Button>
+              <Button onClick={() => openNewItem(bistro)} disabled={!menuDbReady} className="gap-2">
+                <Plus className="h-4 w-4" /> Add item
+              </Button>
+            </div>
           )}
         </div>
 
@@ -712,7 +734,7 @@ const OwnerConsole: React.FC = () => {
                           <h3 className={`truncate font-semibold ${available ? "" : "text-muted-foreground line-through"}`}>{item.name}</h3>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {categories.find((category) => category.id === item.category)?.name || item.category}
+                          {categoryName(item)}
                           {itemAddons.length ? ` · ${itemAddons.length} ${itemAddons.length === 1 ? "add-on" : "add-ons"}` : ""}
                         </p>
                       </div>
@@ -849,7 +871,7 @@ const OwnerConsole: React.FC = () => {
                       <CardContent>
                         <div className="grid gap-3 sm:grid-cols-2">
                           {(["A", "B"] as Station[]).map((station) => {
-                            const stationLines = lines.filter((line) => stationForCategory(line.category) === station);
+                            const stationLines = lines.filter((line) => stationFor(line.category, menuCategoryList) === station);
                             return (
                               <div key={station} className="rounded-xl bg-muted/60 p-3">
                                 <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-primary">{STATION_LABEL[station]}</p>
@@ -934,12 +956,36 @@ const OwnerConsole: React.FC = () => {
         </AlertDialogContent>
       </AlertDialog>
 
+      <CategoriesDialog
+        open={categoriesOpen !== null}
+        onOpenChange={(open) => { if (!open) setCategoriesOpen(null); }}
+        menu={categoriesOpen ?? "jampot"}
+        categories={menuCategoryList}
+        itemCounts={menuItems.reduce((counts, item) => {
+          const id = resolveCategoryId(item.category, menuCategoryList);
+          return counts.set(id, (counts.get(id) ?? 0) + 1);
+        }, new Map<string, number>())}
+        onSaved={() => Promise.all([loadCategories(), loadMenu()]).then(() => undefined)}
+      />
+
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
         <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl">
           <DialogHeader><DialogTitle>{draft.id ? "Edit menu item" : "Add menu item"}</DialogTitle><DialogDescription>Admin changes update the production menu immediately.</DialogDescription></DialogHeader>
           <div className="grid gap-4 py-2">
             <div><Label>Name</Label><Input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} maxLength={120} /></div>
-            <div><Label>Category</Label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}>{categories.filter((category) => category.id !== "all").map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+            <div>
+              <Label htmlFor="item-category">Category</Label>
+              <select id="item-category" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}>
+                {(["jampot", "bistro"] as const).map((menu) => (
+                  <optgroup key={menu} label={menu === "bistro" ? "Bistro menu" : "Jampot menu"}>
+                    {sortCategories(menuCategoryList.filter((category) => category.menu === menu)).map((category) => (
+                      <option key={category.id} value={category.id}>{category.icon} {category.name}</option>
+                    ))}
+                  </optgroup>
+                ))}
+                <option value="">No category (shown under Others)</option>
+              </select>
+            </div>
             {variantDrafts.length === 0 && <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
             <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label>Vegetarian</Label><Switch checked={draft.isVeg} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isVeg: checked }))} /></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
             <VariantsEditor

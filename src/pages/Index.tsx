@@ -16,11 +16,10 @@ import CartSheet from "@/components/CartSheet";
 import TrustStrip from "@/components/TrustStrip";
 import Footer from "@/components/Footer";
 import {
-  categories,
+  fallbackCategories,
   menuItems,
   isCurrentMenu,
-  isBistroCategory,
-  itemMatchesExperience,
+  MenuCategory,
   MenuItem,
   MenuAddon,
   MenuVariant,
@@ -28,6 +27,7 @@ import {
 } from "@/data/menuData";
 
 import { fuzzyMatch } from "@/lib/fuzzySearch";
+import { categoriesForMenu, categoryFromRow, menuOfCategory, resolveCategoryId, stationFor } from "@/lib/menuCategories";
 import { isWithinDeliveryWindow } from "@/lib/deliveryWindow";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -48,6 +48,7 @@ const IndexContent: React.FC = () => {
   const [isDeliveryLoading, setIsDeliveryLoading] = useState(true);
   const [dbMenuItems, setDbMenuItems] = useState<MenuItem[]>([]);
   const [isMenuLoading, setIsMenuLoading] = useState(true);
+  const [menuCategories, setMenuCategories] = useState<MenuCategory[]>(fallbackCategories);
 
   /* ---------------- Fetch delivery flag ---------------- */
   useEffect(() => {
@@ -125,7 +126,7 @@ const IndexContent: React.FC = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const [{ data, error }, addonResult, variantResult] = await Promise.all([
+        const [{ data, error }, addonResult, variantResult, categoryResult] = await Promise.all([
           supabase.from("menu_items").select("*").eq("is_available", true),
           supabase
             .from("menu_item_addons")
@@ -137,6 +138,7 @@ const IndexContent: React.FC = () => {
             .select("id, menu_item_id, name, price")
             .order("sort_order")
             .order("name"),
+          supabase.from("menu_categories").select("id, name, icon, menu, station, sort_order"),
         ]);
 
         if (error) throw error;
@@ -159,6 +161,12 @@ const IndexContent: React.FC = () => {
           variantsByItem.set(variant.menu_item_id, list);
         });
 
+        // Categories fall back to the built-in list if they fail to load.
+        if (categoryResult.error) console.error("Error fetching categories:", categoryResult.error);
+        const loadedCategories =
+          categoryResult.data && categoryResult.data.length > 0 ? categoryResult.data.map(categoryFromRow) : fallbackCategories;
+        setMenuCategories(loadedCategories);
+
         // Map database naming to the local menu shape. Until the matching
         // database migration is deployed, use the checked-in PDF menu so the
         // new menu can be reviewed locally without mutating production data.
@@ -167,13 +175,19 @@ const IndexContent: React.FC = () => {
           id: item.id,
           name: item.name,
           price: item.price,
-          category: item.category,
+          // Unknown or missing categories are listed under Others.
+          category: resolveCategoryId(item.category, loadedCategories),
+          station: stationFor(item.category, loadedCategories),
           isVeg: item.is_veg,
           variants: variantsByItem.get(item.id),
           addons: addonsByItem.get(item.id),
         }));
 
-        setDbMenuItems(isCurrentMenu(mappedItems) ? mappedItems : menuItems);
+        setDbMenuItems(
+          isCurrentMenu(mappedItems)
+            ? mappedItems
+            : menuItems.map((item) => ({ ...item, station: stationFor(item.category, fallbackCategories) })),
+        );
       } catch (err) {
         console.error("Error fetching menu:", err);
         setDbMenuItems(menuItems);
@@ -236,21 +250,23 @@ const IndexContent: React.FC = () => {
     return dbMenuItems.filter((item) => stockStatus[item.id] !== false);
   }, [dbMenuItems, stockStatus]);
 
-  const experienceCategories = useMemo(
-    () =>
-      categories.filter(
-        (category) =>
-          category.id === "all" ||
-          (menuExperience === "bistro"
-            ? isBistroCategory(category.id)
-            : !isBistroCategory(category.id)),
-      ),
-    [menuExperience],
+  const experienceItems = useMemo(
+    () => availableItems.filter((item) => menuOfCategory(item.category, menuCategories) === menuExperience),
+    [availableItems, menuCategories, menuExperience],
   );
 
-  const experienceItems = useMemo(
-    () => availableItems.filter((item) => itemMatchesExperience(item, menuExperience)),
-    [availableItems, menuExperience],
+  // "All Items" first, then the menu's categories in the owner's order, Others last.
+  const experienceCategories = useMemo<MenuCategory[]>(
+    () => [
+      { id: "all", name: "All Items", icon: "📋", menu: menuExperience },
+      ...categoriesForMenu(menuCategories, menuExperience, experienceItems.map((item) => item.category)),
+    ],
+    [experienceItems, menuCategories, menuExperience],
+  );
+
+  const categoryById = useMemo(
+    () => new Map(experienceCategories.map((category) => [category.id, category])),
+    [experienceCategories],
   );
 
   // A few crowd-pleasers for the "Chef's picks" row.
@@ -330,6 +346,11 @@ const IndexContent: React.FC = () => {
     const grouped: { [key: string]: MenuItem[] } = {};
     const query = searchQuery.toLowerCase().trim();
 
+    // Insert keys in menu order so search results follow the category order, Others last.
+    experienceCategories.forEach((category) => {
+      if (category.id !== "all") grouped[category.id] = [];
+    });
+
     experienceItems.forEach((item) => {
       if (fuzzyMatch(item.name, query)) {
         if (!grouped[item.category]) {
@@ -347,7 +368,7 @@ const IndexContent: React.FC = () => {
     });
 
     return grouped;
-  }, [applyVegFilter, searchQuery, experienceItems]);
+  }, [applyVegFilter, experienceCategories, searchQuery, experienceItems]);
 
   const showAllResults =
     searchQuery.trim() && Object.keys(allCategoryItems || {}).length > 0;
@@ -466,6 +487,7 @@ const IndexContent: React.FC = () => {
               <MenuSection
                 key={categoryId}
                 categoryId={categoryId}
+                category={categoryById.get(categoryId)}
                 items={items}
                 searchQuery={searchQuery}
                 canOrder={isDeliveryOpen}
@@ -481,6 +503,7 @@ const IndexContent: React.FC = () => {
                     <MenuSection
                       key={category.id}
                       categoryId={category.id}
+                      category={category}
                       items={items}
                       canOrder={isDeliveryOpen}
                     />
@@ -492,6 +515,7 @@ const IndexContent: React.FC = () => {
                 return items.length > 0 ? (
                   <MenuSection
                     categoryId={selectedCategory}
+                    category={categoryById.get(selectedCategory)}
                     items={items}
                     canOrder={isDeliveryOpen}
                   />
@@ -501,6 +525,7 @@ const IndexContent: React.FC = () => {
           ) : (
             <MenuSection
               categoryId={selectedCategory}
+              category={categoryById.get(selectedCategory)}
               items={filteredItems}
               searchQuery={searchQuery}
               canOrder={isDeliveryOpen}

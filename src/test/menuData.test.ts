@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  categories,
-  isBistroCategory,
-  isCurrentMenu,
-  itemMatchesExperience,
-  menuItems,
-} from "@/data/menuData";
+import { fallbackCategories, isCurrentMenu, menuItems } from "@/data/menuData";
+import { menuOfCategory } from "@/lib/menuCategories";
+
+const menuOf = (item: { category: string }) => menuOfCategory(item.category, fallbackCategories);
 
 describe("August 2026 PDF menu", () => {
   it("contains the complete 97-item menu with unique stable ids", () => {
@@ -15,7 +12,7 @@ describe("August 2026 PDF menu", () => {
   });
 
   it("uses only visible menu categories", () => {
-    const categoryIds = new Set(categories.map((category) => category.id));
+    const categoryIds = new Set(fallbackCategories.map((category) => category.id));
     expect(menuItems.every((item) => categoryIds.has(item.category))).toBe(true);
   });
 
@@ -27,13 +24,12 @@ describe("August 2026 PDF menu", () => {
   });
 
   it("keeps the Bistro menu separate from the regular Jampot menu", () => {
-    const bistroItems = menuItems.filter((item) => itemMatchesExperience(item, "bistro"));
-    const jampotItems = menuItems.filter((item) => itemMatchesExperience(item, "jampot"));
+    const bistroItems = menuItems.filter((item) => menuOf(item) === "bistro");
+    const jampotItems = menuItems.filter((item) => menuOf(item) === "jampot");
 
     expect(bistroItems).toHaveLength(14);
     expect(jampotItems).toHaveLength(83);
-    expect(bistroItems.every((item) => isBistroCategory(item.category))).toBe(true);
-    expect(jampotItems.every((item) => !isBistroCategory(item.category))).toBe(true);
+    expect(new Set(bistroItems.map((item) => item.category))).toEqual(new Set(["coffee", "desserts"]));
   });
 
   it("preserves size variants and non-orderable MRP pricing", () => {

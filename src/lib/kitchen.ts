@@ -68,6 +68,8 @@ const PREP_MINUTES: Record<Station, number> = { A: 5, B: 8 };
 
 export interface KitchenItem {
   category?: string | null;
+  /** The station set on the item's category; wins over guessing from the category id. */
+  station?: Station;
   quantity: number;
 }
 
@@ -87,7 +89,7 @@ export const estimateOrder = (items: KitchenItem[]): KitchenEstimate => {
   let loadA = 0;
   let loadB = 0;
   for (const it of items) {
-    const station = stationForCategory(it.category);
+    const station = it.station ?? stationForCategory(it.category);
     const mins = PREP_MINUTES[station] * Math.max(1, it.quantity);
     if (station === "A") loadA += mins;
     else loadB += mins;

@@ -58,7 +58,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
   const finalTotal = subtotal + deliveryFee + gst;
 
   const eta = useMemo(
-    () => estimateOrder(items.map((i) => ({ category: i.category, quantity: i.quantity }))),
+    () => estimateOrder(items.map((i) => ({ category: i.category, station: i.station, quantity: i.quantity }))),
     [items],
   );
 

@@ -1,17 +1,17 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
-import { MenuItem as MenuItemType, categories } from '@/data/menuData';
+import type { MenuCategory, MenuItem as MenuItemType } from '@/data/menuData';
 import MenuItem from './MenuItem';
 
 interface MenuSectionProps {
   categoryId: string;
+  category?: MenuCategory;
   items: MenuItemType[];
   searchQuery?: string;
   canOrder?: boolean;
 }
 
-const MenuSection: React.FC<MenuSectionProps> = memo(({ categoryId, items, searchQuery, canOrder = true }) => {
-  const category = categories.find(c => c.id === categoryId);
+const MenuSection: React.FC<MenuSectionProps> = memo(({ categoryId, category, items, searchQuery, canOrder = true }) => {
   const isCoffee = categoryId === 'coffee';
   const isDesserts = categoryId === 'desserts';
   const isSpecial = isCoffee || isDesserts;

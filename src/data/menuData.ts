@@ -18,7 +18,10 @@ export interface MenuItem {
   name: string;
   /** Unused (0) when the item has variants; the chosen variant sets the price. */
   price: number;
+  /** Category id; an empty or unknown id is shown under "Others". */
   category: string;
+  /** Kitchen station, filled in from the item's category when the menu loads. */
+  station?: "A" | "B";
   description?: string;
   isVeg: boolean;
   /** When present, the customer must pick one; each has its own price. */
@@ -29,39 +32,37 @@ export interface MenuItem {
   addons?: MenuAddon[];
 }
 
+export type MenuExperience = "jampot" | "bistro";
+
 export interface MenuCategory {
   id: string;
   name: string;
   icon: string;
+  /** Which menu the category is shown on. */
+  menu: MenuExperience;
+  /** Kitchen station that prepares it (A: grill & cold, B: wok & fryer). */
+  station?: "A" | "B";
+  sortOrder?: number;
 }
 
-export type MenuExperience = "jampot" | "bistro";
-
-export const bistroCategoryIds = ["coffee", "desserts"] as const;
-
-export const isBistroCategory = (categoryId: string) =>
-  bistroCategoryIds.some((id) => id === categoryId);
-
-export const itemMatchesExperience = (
-  item: Pick<MenuItem, "category">,
-  experience: MenuExperience,
-) => experience === "bistro" ? isBistroCategory(item.category) : !isBistroCategory(item.category);
-
-export const categories: MenuCategory[] = [
-  { id: "all", name: "All Items", icon: "📋" },
-  { id: "coffee", name: "Coffee Bar", icon: "☕" },
-  { id: "desserts", name: "Desserts", icon: "🍰" },
-  { id: "fries-munchies", name: "Fries & Munchies", icon: "🍟" },
-  { id: "maggi-starters", name: "Maggi & Starters", icon: "🍜" },
-  { id: "eggs", name: "Eggs", icon: "🥚" },
-  { id: "grill", name: "From the Grill", icon: "🥪" },
-  { id: "pasta", name: "Pasta", icon: "🍝" },
-  { id: "chinese", name: "Chinese", icon: "🥡" },
-  { id: "momos", name: "Momos", icon: "🥟" },
-  { id: "hot-beverages", name: "Hot Beverages", icon: "🫖" },
-  { id: "cold-beverages", name: "Cold Beverages", icon: "🧊" },
-  { id: "mojitos", name: "Mojitos", icon: "🍹" },
-  { id: "burgers", name: "Burgers", icon: "🍔" },
+/**
+ * The categories the app shipped with. The live list is in the database
+ * (menu_categories, managed in the owner console); this is only the offline fallback.
+ */
+export const fallbackCategories: MenuCategory[] = [
+  { id: "coffee", name: "Coffee Bar", icon: "☕", menu: "bistro", station: "A", sortOrder: 1 },
+  { id: "desserts", name: "Desserts", icon: "🍰", menu: "bistro", station: "A", sortOrder: 2 },
+  { id: "fries-munchies", name: "Fries & Munchies", icon: "🍟", menu: "jampot", station: "B", sortOrder: 1 },
+  { id: "maggi-starters", name: "Maggi & Starters", icon: "🍜", menu: "jampot", station: "B", sortOrder: 2 },
+  { id: "eggs", name: "Eggs", icon: "🥚", menu: "jampot", station: "A", sortOrder: 3 },
+  { id: "grill", name: "From the Grill", icon: "🥪", menu: "jampot", station: "A", sortOrder: 4 },
+  { id: "pasta", name: "Pasta", icon: "🍝", menu: "jampot", station: "B", sortOrder: 5 },
+  { id: "chinese", name: "Chinese", icon: "🥡", menu: "jampot", station: "B", sortOrder: 6 },
+  { id: "momos", name: "Momos", icon: "🥟", menu: "jampot", station: "B", sortOrder: 7 },
+  { id: "hot-beverages", name: "Hot Beverages", icon: "🫖", menu: "jampot", station: "A", sortOrder: 8 },
+  { id: "cold-beverages", name: "Cold Beverages", icon: "🧊", menu: "jampot", station: "A", sortOrder: 9 },
+  { id: "mojitos", name: "Mojitos", icon: "🍹", menu: "jampot", station: "A", sortOrder: 10 },
+  { id: "burgers", name: "Burgers", icon: "🍔", menu: "jampot", station: "A", sortOrder: 11 },
 ];
 
 const id = (number: number) =>
@@ -204,6 +205,3 @@ export const currentMenuSentinelIds = [id(1), id(12), id(101)];
 
 export const isCurrentMenu = (items: Pick<MenuItem, "id">[]) =>
   currentMenuSentinelIds.every((sentinel) => items.some((item) => item.id === sentinel));
-
-export const getItemsByCategory = (categoryId: string): MenuItem[] =>
-  menuItems.filter((item) => item.category === categoryId);
