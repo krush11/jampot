@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Clock, MapPin } from 'lucide-react';
-import JampotMark from '@/components/JampotMark';
+import lockup from '@/assets/jampot-lockup-white.png';
 
 const Footer: React.FC = () => {
   return (
@@ -9,10 +9,7 @@ const Footer: React.FC = () => {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xs">
-            <div className="flex items-center gap-2.5">
-              <JampotMark size={28} />
-              <span className="font-display text-lg font-bold">Café Jampot</span>
-            </div>
+            <img src={lockup} alt="Café Jampot, established 2022" className="h-14 w-auto" width={273} height={56} loading="lazy" />
             <p className="mt-3 font-display text-sm italic text-white/70">
               Good Food. Good Mood. Always.
             </p>
