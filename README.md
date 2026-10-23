@@ -13,7 +13,7 @@ Production-oriented Café Jampot ordering site with separate Jampot and Bistro m
 
 The owner console contains Live Orders, Jampot Menu, Bistro Menu, Merch, Merch Orders, Stock, Payments, Analytics, Team and Settings. Staff can operate orders, stock, payments, merch orders and store status. Only admins can edit menus, add or edit merch and manage team roles.
 
-**Categories.** Categories live in the database, not in code. To add, rename, reorder or delete one, open the owner console → Food → Jampot Menu or Bistro Menu → **Manage categories** (admins only). Each category has a name, an emoji, its menu (Jampot or Bistro) and the kitchen station that makes it. Deleting a category never deletes items: they move to **Others**, which is shown last on the Jampot menu (customer side and owner side) whenever it has items. To move an item to another category or menu, pick the category in the item editor.
+**Categories.** Categories live in the database, not in code. To add, rename, reorder or delete one, open the owner console → Food → Jampot Menu or Bistro Menu → **Manage categories** (admins only). Each category has a name, an emoji and its menu (Jampot or Bistro). Deleting a category never deletes items: they move to **Others**, which is shown last on the Jampot menu (customer side and owner side) whenever it has items. To move an item to another category or menu, pick the category in the item editor.
 
 **Variants.** Instead of a fixed Small/Large pair, owners define any number of variants per item (up to 8, each with a name and price) in the item editor. Customers choose one; the server prices the line from the variant. Add-ons then apply on top.
 

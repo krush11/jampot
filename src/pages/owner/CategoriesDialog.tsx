@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { MenuCategory, MenuExperience } from "@/data/menuData";
-import { STATION_LABEL } from "@/lib/kitchen";
 import { categorySlug, sortCategories, validateCategoryDrafts } from "@/lib/menuCategories";
 
 interface CategoryDraft {
@@ -15,7 +14,6 @@ interface CategoryDraft {
   id?: string;
   name: string;
   icon: string;
-  station: "A" | "B";
 }
 
 interface CategoriesDialogProps {
@@ -37,7 +35,6 @@ const toDrafts = (categories: MenuCategory[], menu: MenuExperience): CategoryDra
     id: category.id,
     name: category.name,
     icon: category.icon,
-    station: category.station ?? "B",
   }));
 
 const CategoriesForm: React.FC<Omit<CategoriesDialogProps, "open">> = ({ onOpenChange, menu, categories, itemCounts, onSaved }) => {
@@ -85,7 +82,7 @@ const CategoriesForm: React.FC<Omit<CategoriesDialogProps, "open">> = ({ onOpenC
     const rows = drafts.map((draft, index) => {
       const id = draft.id ?? categorySlug(draft.name, taken);
       taken.add(id);
-      return { id, name: draft.name.trim(), icon: draft.icon.trim(), menu, station: draft.station, sort_order: index + 1 };
+      return { id, name: draft.name.trim(), icon: draft.icon.trim(), menu, sort_order: index + 1 };
     });
 
     let error: { message: string } | null = null;
@@ -143,18 +140,7 @@ const CategoriesForm: React.FC<Omit<CategoriesDialogProps, "open">> = ({ onOpenC
                   </Button>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <label className="flex items-center gap-2">
-                  Kitchen station
-                  <select
-                    value={draft.station}
-                    onChange={(event) => update(draft.key, { station: event.target.value === "A" ? "A" : "B" })}
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-                  >
-                    <option value="A">A · {STATION_LABEL.A}</option>
-                    <option value="B">B · {STATION_LABEL.B}</option>
-                  </select>
-                </label>
+              <div className="flex justify-end text-xs text-muted-foreground">
                 <span className="tnum">{draft.id ? `${count} ${count === 1 ? "item" : "items"}` : "New"}</span>
               </div>
               {confirmKey === draft.key && (
@@ -181,7 +167,7 @@ const CategoriesForm: React.FC<Omit<CategoriesDialogProps, "open">> = ({ onOpenC
         type="button"
         variant="outline"
         className="w-full gap-2"
-        onClick={() => setDrafts((current) => [...current, { key: crypto.randomUUID(), name: "", icon: "", station: menu === "bistro" ? "A" : "B" }])}
+        onClick={() => setDrafts((current) => [...current, { key: crypto.randomUUID(), name: "", icon: "" }])}
       >
         <Plus className="h-4 w-4" /> Add category
       </Button>
