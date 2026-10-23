@@ -4,6 +4,8 @@ import {
   MAX_PER_LINE,
   defaultVariant,
   formatCountdown,
+  hasSizeChoice,
+  isDefaultLabel,
   productSummary,
   variantAvailability,
   variantPrice,
@@ -124,5 +126,23 @@ describe("formatCountdown", () => {
     expect(formatCountdown(61_000)).toBe("01:01");
     expect(formatCountdown(999)).toBe("00:01");
     expect(formatCountdown(-5000)).toBe("00:00");
+  });
+});
+
+describe("single-option products", () => {
+  it("recognises the Default option however it is written", () => {
+    expect(isDefaultLabel("Default")).toBe(true);
+    expect(isDefaultLabel("  default ")).toBe(true);
+    expect(isDefaultLabel("M")).toBe(false);
+  });
+
+  it("offers no size choice when the only option is Default", () => {
+    expect(hasSizeChoice([{ label: "Default" }])).toBe(false);
+  });
+
+  it("offers a choice for several options, or a single named one", () => {
+    expect(hasSizeChoice([{ label: "S" }, { label: "M" }])).toBe(true);
+    expect(hasSizeChoice([{ label: "Default" }, { label: "Large" }])).toBe(true);
+    expect(hasSizeChoice([{ label: "One size" }])).toBe(true);
   });
 });

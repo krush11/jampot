@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { money, orderCode, toneClass, type OrderWithItems, type SkuTone } from "@/lib/merch";
+import { isDefaultLabel } from "@/lib/merchShop";
 
 interface MerchOrdersProps {
   orders: OrderWithItems[];
@@ -128,7 +129,7 @@ const OrderCard: React.FC<{
           {order.merch_order_items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span>
-                {item.quantity} × {item.product_name} <span className="text-muted-foreground">({item.variant_label})</span>
+                {item.quantity} × {item.product_name}{!isDefaultLabel(item.variant_label) && <span className="text-muted-foreground"> ({item.variant_label})</span>}
               </span>
               <span className="tnum text-muted-foreground">{money(item.unit_price * item.quantity)}</span>
             </li>

@@ -6,6 +6,8 @@ import { productSummary } from "@/lib/merchShop";
 
 const MerchCard: React.FC<{ product: ProductWithVariants }> = ({ product }) => {
   const summary = productSummary(product);
+  // Out-of-stock products are tagged "Pre-order" on the shop grid instead of "Sold out".
+  const badge = summary.purchasable ? summary.badge : { label: "Pre-order", tone: "warn" as const };
   const [cover, hover] = product.image_paths;
 
   return (
@@ -41,11 +43,11 @@ const MerchCard: React.FC<{ product: ProductWithVariants }> = ({ product }) => {
           </div>
         )}
 
-        {summary.badge && (
+        {badge && (
           <span
-            className={`absolute left-2.5 top-2.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm ${toneClass[summary.badge.tone]}`}
+            className={`absolute left-2.5 top-2.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm ${toneClass[badge.tone]}`}
           >
-            {summary.badge.label}
+            {badge.label}
           </span>
         )}
       </div>

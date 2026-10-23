@@ -8,6 +8,7 @@ import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { MERCH_PRODUCTS_KEY } from "@/hooks/useMerchProducts";
 import { supabase } from "@/integrations/supabase/client";
+import { isDefaultLabel } from "@/lib/merchShop";
 
 const STORAGE_KEY = "jampot_merch_interest_v1";
 
@@ -93,7 +94,7 @@ const InterestForm: React.FC<InterestFormProps> = ({ variantId, variantLabel, pr
       <div className="mt-6 flex gap-3 rounded-2xl border border-border bg-card p-4 text-sm" role="status">
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <p>
-          <strong>Thanks, we've noted your interest</strong> in {productName} ({variantLabel}). It helps us decide what to bring back.
+          <strong>Thanks, we've noted your interest</strong> in {productName}{isDefaultLabel(variantLabel) ? "" : ` (${variantLabel})`}. It helps us decide what to bring back.
         </p>
       </div>
     );
@@ -106,7 +107,7 @@ const InterestForm: React.FC<InterestFormProps> = ({ variantId, variantLabel, pr
         <div>
           <h2 className="font-display text-lg font-bold leading-tight">Sold out. Want us to bring it back?</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Let us know you're interested in the {variantLabel} and we'll count you in.
+            Let us know you're interested in {isDefaultLabel(variantLabel) ? "this" : `the ${variantLabel}`} and we'll count you in.
           </p>
         </div>
       </div>

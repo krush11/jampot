@@ -64,6 +64,12 @@ export const defaultVariant = (product: ProductWithVariants): MerchVariant | nul
     ?? null;
 };
 
+/** A product with a single "Default" option has no size for the customer to choose. */
+export const isDefaultLabel = (label: string): boolean => label.trim().toLowerCase() === "default";
+
+export const hasSizeChoice = (variants: { label: string }[]): boolean =>
+  !(variants.length === 1 && isDefaultLabel(variants[0].label));
+
 /** `mm:ss` for the payment hold countdown; never negative. */
 export const formatCountdown = (msLeft: number): string => {
   const total = Math.max(0, Math.ceil(msLeft / 1000));

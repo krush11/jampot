@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MERCH_PRODUCTS_KEY } from "@/hooks/useMerchProducts";
 import { supabase } from "@/integrations/supabase/client";
 import { merchImageUrl, money, orderCode } from "@/lib/merch";
-import { formatCountdown } from "@/lib/merchShop";
+import { formatCountdown, isDefaultLabel } from "@/lib/merchShop";
 import { buildUpiLink, CAFE_UPI_ID, IS_UPI_CONFIGURED, isMobileDevice } from "@/lib/payment";
 
 interface Confirmation {
@@ -183,7 +183,7 @@ const MerchCartSheet: React.FC = () => {
                         <div className="flex min-w-0 flex-1 flex-col justify-between">
                           <div>
                             <p className="truncate text-sm font-semibold">{item.productName}</p>
-                            <p className="text-xs text-muted-foreground">{item.variantLabel}</p>
+                            {!isDefaultLabel(item.variantLabel) && <p className="text-xs text-muted-foreground">{item.variantLabel}</p>}
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="inline-flex items-center rounded-full border">

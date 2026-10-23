@@ -11,6 +11,7 @@ import { formatArrival, merchImageUrl, money, toneClass, type ProductWithVariant
 import {
   activeVariants,
   defaultVariant,
+  hasSizeChoice,
   productSummary,
   variantAvailability,
   variantPrice,
@@ -90,6 +91,8 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
   const cart = useMerchCart();
   const variants = activeVariants(product);
   const summary = productSummary(product);
+  // Nothing to pick when the only option is the default one.
+  const showSizePicker = hasSizeChoice(variants);
 
   const [selectedId, setSelectedId] = useState<string | null>(() => defaultVariant(product)?.id ?? null);
   const [quantity, setQuantity] = useState(1);
@@ -170,6 +173,8 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
           {product.description && <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-muted-foreground">{product.description}</p>}
 
           {/* Variants */}
+          {variants.length === 0 && <p className="mt-7 text-sm text-muted-foreground">Nothing available right now.</p>}
+          {showSizePicker && variants.length > 0 && (
           <div className="mt-7">
             <p id="variant-label" className="mb-2 text-sm font-semibold">
               Size / option{variant ? <span className="font-normal text-muted-foreground"> · {variant.label}</span> : null}
@@ -203,8 +208,8 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
                 );
               })}
             </RadioGroup.Root>
-            {variants.length === 0 && <p className="text-sm text-muted-foreground">Nothing available right now.</p>}
           </div>
+          )}
 
           {/* Availability note */}
           <div className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm">
@@ -213,7 +218,7 @@ const ProductView: React.FC<{ product: ProductWithVariants }> = ({ product }) =>
                 <Store className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>
                   <strong>Pickup at Café Jampot.</strong> Reserve it now and pay by UPI within 30 minutes.
-                  {availability && availability.available <= 3 && variant ? ` Only ${variant.stock} left in this size.` : ""}
+                  {availability && availability.available <= 3 && variant ? ` Only ${variant.stock} left${showSizePicker ? " in this size" : ""}.` : ""}
                 </span>
               </p>
             ) : (
