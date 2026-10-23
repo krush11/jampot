@@ -22,6 +22,7 @@ import {
   Shirt,
   ShoppingBag,
   Store,
+  Trash2,
   Users,
   UtensilsCrossed,
 } from "lucide-react";
@@ -44,6 +45,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import JampotMark from "@/components/JampotMark";
 import SkuOverview from "@/pages/owner/merch/SkuOverview";
@@ -227,6 +229,7 @@ const OwnerConsole: React.FC = () => {
   const [draft, setDraft] = useState<MenuDraft>(emptyDraft);
   const [editorOpen, setEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<OwnerMenuItem | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [clock, setClock] = useState(() => Date.now());
 
@@ -594,6 +597,23 @@ const OwnerConsole: React.FC = () => {
     setSaving(false);
   };
 
+  const deleteMenuItem = async () => {
+    const target = deleteTarget;
+    if (role !== "admin" || !menuDbReady || !target) return;
+    setSaving(true);
+    // Add-ons go with the item (cascade). Past orders keep their own copy of the name and price.
+    const { error } = await supabase.from("menu_items").delete().eq("id", target.id);
+    if (error) {
+      toast({ title: "Couldn't delete the item", description: error.message, variant: "destructive" });
+    } else {
+      await supabase.from("stock_status").delete().eq("item_id", target.id);
+      toast({ title: "Item deleted", description: target.name });
+      setDeleteTarget(null);
+      await Promise.all([loadMenu(), loadAddons()]);
+    }
+    setSaving(false);
+  };
+
   const setUserRole = async (userId: string, nextRole: OwnerRole | null) => {
     setUpdatingId(userId);
     const { error } = await supabase.rpc("set_user_role", { p_user_id: userId, p_role: nextRole });
@@ -666,9 +686,14 @@ const OwnerConsole: React.FC = () => {
                     {item.price_small != null ? `S ${money(item.price_small)} · L ${money(item.price_large)}` : money(item.price)}
                   </div>
                   {role === "admin" && (
-                    <Button size="sm" variant="outline" onClick={() => openEditItem(item)} disabled={!menuDbReady} className="gap-1.5">
-                      <Pencil className="h-3.5 w-3.5" /> Edit
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => openEditItem(item)} disabled={!menuDbReady} className="gap-1.5">
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)} disabled={!menuDbReady} aria-label={`Delete ${item.name}`} className="text-destructive hover:text-destructive">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   )}
                 </div>
               </CardContent>
@@ -949,6 +974,23 @@ const OwnerConsole: React.FC = () => {
           </TabsContent>
         </main>
       </Tabs>
+
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open && !saving) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {deleteTarget?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              It disappears from the menu for good, along with its add-ons. Past orders are not affected. To hide it temporarily, set it to Archived instead.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Keep item</AlertDialogCancel>
+            <AlertDialogAction onClick={(event) => { event.preventDefault(); void deleteMenuItem(); }} disabled={saving} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {saving ? "Deleting…" : "Delete item"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
         <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl">
