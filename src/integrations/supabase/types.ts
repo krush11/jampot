@@ -557,6 +557,21 @@ export type Database = {
         }
         Relationships: []
       }
+      track_attempts: {
+        Row: {
+          attempted_at: string
+          mobile: string
+        }
+        Insert: {
+          attempted_at?: string
+          mobile: string
+        }
+        Update: {
+          attempted_at?: string
+          mobile?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -696,6 +711,7 @@ export type Database = {
           status: string
         }[]
       }
+      track_order: { Args: { p_code: string; p_mobile: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "staff"

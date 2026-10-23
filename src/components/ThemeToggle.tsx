@@ -10,7 +10,7 @@ const ThemeToggle: React.FC = () => {
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label="Toggle dark mode"
-      className="grid h-10 w-9 place-items-center sm:w-10 rounded-xl border border-border text-foreground transition-colors hover:bg-muted"
+      className="grid h-10 w-8 place-items-center sm:w-10 rounded-xl border border-border text-foreground transition-colors hover:bg-muted"
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

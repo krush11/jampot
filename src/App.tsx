@@ -14,6 +14,7 @@ const OwnerConsole = lazy(() => import("./pages/OwnerConsole"));
 const MerchLayout = lazy(() => import("./pages/MerchLayout"));
 const Merch = lazy(() => import("./pages/Merch"));
 const MerchProduct = lazy(() => import("./pages/MerchProduct"));
+const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -50,6 +51,7 @@ const App = () => {
             <Route path="/merch" element={<Merch />} />
             <Route path="/merch/:slug" element={<MerchProduct />} />
           </Route>
+          <Route path="/track" element={<TrackOrder />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/owner" element={<OwnerConsole />} />
           {/* Merch management now lives in the owner console's Merch tabs. */}

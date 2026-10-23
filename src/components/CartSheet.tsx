@@ -3,6 +3,7 @@ import {
   Plus, Minus, ShoppingBag, Send, CheckCircle2, ArrowLeft,
   Smartphone, Loader2, Clock, Bike, Store, UtensilsCrossed,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -19,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildUpiLink, isMobileDevice, CAFE_UPI_ID, IS_UPI_CONFIGURED } from "@/lib/payment";
 import { estimateOrder } from "@/lib/kitchen";
 import { describeAddons } from "@/lib/addons";
+import { foodCode } from "@/lib/orderCode";
 
 type Stage = "details" | "pay";
 type Mode = "pickup" | "dine_in" | "delivery";
@@ -46,6 +48,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
   const [upiRef, setUpiRef] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [placedCode, setPlacedCode] = useState<string | null>(null);
   const [scheduleBase] = useState(() => Date.now());
   const [showErrors, setShowErrors] = useState(false);
   const successTimer = useRef<number>();
@@ -162,7 +165,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
         ? `🕑 Scheduled: ${new Date(scheduledIso).toLocaleString()}`
         : `🕑 ASAP · ~${eta.etaMinutes} min`;
       const message = [
-        `🛒 *New Order #${placedOrder.order_id.slice(0, 8).toUpperCase()}*`, "",
+        `🛒 *New Order #${foodCode(placedOrder.order_id)}*`, "",
         `*${modeLabel}*${mode === "delivery" ? ` → ${hostelName}` : ""}`,
         whenLine, "",
         `👤 ${details.name.trim()}`, `📱 ${details.mobile.trim()}`,
@@ -179,8 +182,9 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
       window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 
       if (user) refreshProfile();
+      setPlacedCode(foodCode(placedOrder.order_id));
       setShowSuccess(true);
-      successTimer.current = window.setTimeout(finishOrder, 6000);
+      successTimer.current = window.setTimeout(finishOrder, 15000);
     } catch (err) {
       console.error("Database Error:", err);
       const description = err instanceof Error ? err.message : "Please try again in a moment.";
@@ -205,7 +209,15 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
               <p className="opacity-90">
                 {schedule === "later" ? "We'll have it ready at your time." : `Ready in about ${eta.etaMinutes} min.`} ❤️
               </p>
-              <Button variant="secondary" onClick={finishOrder} className="mt-8 min-w-32">Done</Button>
+              {placedCode && <p className="mt-3 text-sm opacity-90">Your order ID is <strong className="tnum">#{placedCode}</strong></p>}
+              <div className="mt-8 flex gap-3">
+                <Button variant="secondary" onClick={finishOrder} className="min-w-32">Done</Button>
+                {placedCode && (
+                  <Button asChild variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                    <Link to={`/track?code=${placedCode}`} onClick={finishOrder}>Track order</Link>
+                  </Button>
+                )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

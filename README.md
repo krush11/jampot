@@ -6,6 +6,7 @@ Production-oriented Café Jampot ordering site with separate Jampot and Bistro m
 
 - `/` - customer ordering experience
 - `/auth` - staff/admin access request and login
+- `/track` - track an order by its code and mobile number; `F-` codes show the food status view, `M-` codes the merch one
 - `/merch` and `/merch/:slug` - merch shop: product grid, product pages and a reserve-then-pay UPI checkout (pickup at the café; sold-out sizes collect "show interest" instead)
 - `/owner` - role-protected owner console
 - `/admin` and `/dashboard` - redirect to `/owner`

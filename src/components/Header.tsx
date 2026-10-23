@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Shirt } from 'lucide-react';
+import { PackageSearch, ShoppingBag, Shirt } from 'lucide-react';
 import JampotMark from '@/components/JampotMark';
 import CustomerAccount from '@/components/CustomerAccount';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -12,7 +12,7 @@ interface HeaderProps {
   /** Cart button is hidden when no handler is given. */
   onOpenCart?: () => void;
   cartCount?: number;
-  active?: 'menu' | 'merch';
+  active?: 'menu' | 'merch' | 'track';
 }
 
 const navLinkClass = (current: boolean) =>
@@ -42,7 +42,7 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
         )}
       </span>
       <span className="flex flex-col items-start leading-none">
-        <span className="whitespace-nowrap font-display text-[18px] font-bold tracking-tight sm:text-[22px]">Café Jampot</span>
+        <span className="whitespace-nowrap font-display text-[16px] font-bold tracking-tight sm:text-[22px]">Café Jampot</span>
         <span className="mt-1 text-[10px] uppercase tracking-[0.34em] text-muted-foreground">Est. 2022</span>
       </span>
     </>
@@ -66,7 +66,7 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
           </Link>
         )}
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
           {onHome ? (
             <button
               onClick={() => document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' })}
@@ -84,6 +84,10 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
             Merch
           </Link>
 
+          <Link to="/track" className={navLinkClass(active === 'track')} aria-current={active === 'track' ? 'page' : undefined}>
+            Track order
+          </Link>
+
           <div className="mx-1.5 hidden h-5 w-px bg-border sm:block" />
 
           {showStatus && (
@@ -98,11 +102,22 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
             to="/merch"
             aria-label="Merch"
             aria-current={active === 'merch' ? 'page' : undefined}
-            className={`grid h-10 w-9 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted sm:hidden ${
+            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted sm:hidden ${
               active === 'merch' ? 'border-primary bg-primary/10 text-primary' : 'border-border'
             }`}
           >
             <Shirt className="h-4 w-4" />
+          </Link>
+
+          <Link
+            to="/track"
+            aria-label="Track order"
+            aria-current={active === 'track' ? 'page' : undefined}
+            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted sm:hidden ${
+              active === 'track' ? 'border-primary bg-primary/10 text-primary' : 'border-border'
+            }`}
+          >
+            <PackageSearch className="h-4 w-4" />
           </Link>
 
           <ThemeToggle />

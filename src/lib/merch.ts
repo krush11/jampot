@@ -1,6 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json, Tables } from "@/integrations/supabase/types";
+import { merchCode } from "@/lib/orderCode";
 
 export type MerchProduct = Tables<"merch_products">;
 export type MerchVariant = Tables<"merch_variants">;
@@ -27,7 +28,8 @@ export const LOW_STOCK_THRESHOLD = 3;
 export const money = (amount: number | string | null | undefined) =>
   `₹${Number(amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
-export const orderCode = (id: string) => id.slice(0, 8).toUpperCase();
+/** Merch order code, e.g. M-AB12CD34. */
+export const orderCode = merchCode;
 
 export const merchImageUrl = (path: string) =>
   supabase.storage.from(MERCH_BUCKET).getPublicUrl(path).data.publicUrl;

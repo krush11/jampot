@@ -51,6 +51,7 @@ import MerchOrders from "@/pages/owner/merch/MerchOrders";
 import AddonsEditor from "@/pages/owner/AddonsEditor";
 import { copyDrafts, draftFromRow, draftsToRows, validateAddonDrafts, type AddonDraft, type AddonRow } from "@/lib/addonsAdmin";
 import { useMerchData } from "@/pages/owner/merch/useMerchData";
+import { foodCode } from "@/lib/orderCode";
 
 type OwnerRole = "admin" | "staff";
 type OwnerTab = "live" | "jampot" | "bistro" | "merch" | "merchOrders" | "stock" | "payments" | "analytics" | "team" | "settings";
@@ -115,18 +116,23 @@ const emptyDraft: MenuDraft = {
   isAvailable: true,
 };
 
-const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; adminOnly?: boolean }> = [
-  { id: "live", label: "Live Orders", icon: BellRing },
-  { id: "jampot", label: "Jampot Menu", icon: UtensilsCrossed },
-  { id: "bistro", label: "Bistro Menu", icon: Coffee },
-  { id: "merch", label: "Merch", icon: Shirt },
-  { id: "merchOrders", label: "Merch Orders", icon: ShoppingBag },
-  { id: "stock", label: "Stock", icon: Package },
-  { id: "payments", label: "Payments", icon: CreditCard },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "team", label: "Team", icon: Users, adminOnly: true },
-  { id: "settings", label: "Settings", icon: Settings },
+type OwnerSection = "food" | "merch";
+
+const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; section: OwnerSection | "shared"; adminOnly?: boolean }> = [
+  { id: "live", label: "Live Orders", icon: BellRing, section: "food" },
+  { id: "jampot", label: "Jampot Menu", icon: UtensilsCrossed, section: "food" },
+  { id: "bistro", label: "Bistro Menu", icon: Coffee, section: "food" },
+  { id: "stock", label: "Stock", icon: Package, section: "food" },
+  { id: "payments", label: "Payments", icon: CreditCard, section: "food" },
+  { id: "analytics", label: "Analytics", icon: BarChart3, section: "food" },
+  { id: "merch", label: "Products", icon: Shirt, section: "merch" },
+  { id: "merchOrders", label: "Orders", icon: ShoppingBag, section: "merch" },
+  { id: "team", label: "Team", icon: Users, section: "shared", adminOnly: true },
+  { id: "settings", label: "Settings", icon: Settings, section: "shared" },
 ];
+
+const firstTabOf: Record<OwnerSection, OwnerTab> = { food: "live", merch: "merch" };
+const sectionOf = (tab: OwnerTab): OwnerSection | null => navItems.find((item) => item.id === tab)?.section === "merch" ? "merch" : navItems.find((item) => item.id === tab)?.section === "food" ? "food" : null;
 
 const statusTone: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800 border-amber-200",
@@ -145,7 +151,7 @@ const titleForTab: Record<OwnerTab, { title: string; description: string }> = {
   live: { title: "Live kitchen", description: "Incoming orders, station routing and preparation status." },
   jampot: { title: "Jampot menu", description: "Meals, munchies and regular beverages." },
   bistro: { title: "Bistro menu", description: "Coffee and desserts, managed separately." },
-  merch: { title: "Merch & stock", description: "One row per product, sizes rolled up. Set one expected arrival date per SKU and record stock as it lands." },
+  merch: { title: "Merch products & stock", description: "One row per product, sizes rolled up. Set one expected arrival date per SKU and record stock as it lands." },
   merchOrders: { title: "Merch orders", description: "Confirm UPI payments, then hand over merch at the café." },
   stock: { title: "Stock control", description: "Hide unavailable products instantly without deleting them." },
   payments: { title: "Payment verification", description: "Review UPI references and reconcile counter payments." },
@@ -199,6 +205,13 @@ const OwnerConsole: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<OwnerTab>("live");
+  // Shared tabs (Team, Settings) belong to neither side, so remember which side we were on.
+  const [section, setSection] = useState<OwnerSection>("food");
+  const switchTab = (tab: OwnerTab) => {
+    setActiveTab(tab);
+    const owner = sectionOf(tab);
+    if (owner) setSection(owner);
+  };
   const merch = useMerchData(role !== null);
   const [orders, setOrders] = useState<OwnerOrder[]>([]);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
@@ -351,7 +364,7 @@ const OwnerConsole: React.FC = () => {
     };
   }, [loadDelivery, loadOrders, loadStock, role]);
 
-  const visibleNav = navItems.filter((item) => !item.adminOnly || role === "admin");
+  const visibleNav = navItems.filter((item) => (!item.adminOnly || role === "admin") && (item.section === "shared" || item.section === section));
 
   const pendingOrders = useMemo(
     () => orders.filter((order) => ["pending", "preparing", "ready"].includes(order.status)),
@@ -695,8 +708,35 @@ const OwnerConsole: React.FC = () => {
         </div>
       </header>
 
-      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as OwnerTab)}>
+      <Tabs value={activeTab} onValueChange={(value) => switchTab(value as OwnerTab)}>
         <div className="sticky top-16 z-40 border-b border-border bg-background">
+          <div className="mx-auto max-w-[1500px] px-3 pt-2 sm:px-6">
+            <div role="group" aria-label="Section" className="inline-flex rounded-xl bg-muted p-1">
+              {([
+                { id: "food" as const, label: "Food", icon: UtensilsCrossed, badge: pendingOrders.length + orders.filter((order) => order.payment_status === "paid_unverified").length },
+                { id: "merch" as const, label: "Merch", icon: Shirt, badge: merch.toVerify },
+              ]).map((entry) => {
+                const SectionIcon = entry.icon;
+                const selected = section === entry.id;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setSection(entry.id);
+                      const current = navItems.find((item) => item.id === activeTab);
+                      if (current?.section !== "shared") setActiveTab(firstTabOf[entry.id]);
+                    }}
+                    className={`flex min-h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    <SectionIcon className="h-4 w-4" /> {entry.label}
+                    {entry.badge > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">{entry.badge}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="category-scroll mx-auto max-w-[1500px] overflow-x-auto px-3 py-2 sm:px-6">
             <TabsList className="h-auto w-max gap-1 bg-transparent p-0">
               {visibleNav.map((item) => {
@@ -732,7 +772,7 @@ const OwnerConsole: React.FC = () => {
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <CardTitle className="text-lg">#{order.id.slice(0, 8).toUpperCase()} · {order.customer_name}</CardTitle>
+                            <CardTitle className="text-lg">#{foodCode(order.id)} · {order.customer_name}</CardTitle>
                             <CardDescription>{order.customer_mobile} · {order.order_mode.replace("_", " ")} {order.hostel_name ? `· ${order.hostel_name}` : ""}</CardDescription>
                           </div>
                           <div className="text-right"><Badge className={statusTone[order.status]}>{order.status}</Badge><p className="mt-2 font-bold">{money(order.total_amount)}</p></div>
@@ -755,7 +795,7 @@ const OwnerConsole: React.FC = () => {
                           {order.status === "pending" && <Button onClick={() => updateOrderStatus(order.id, "preparing")} disabled={updatingId === order.id}>Start preparing</Button>}
                           {order.status === "preparing" && <Button onClick={() => updateOrderStatus(order.id, "ready")} disabled={updatingId === order.id} className="gap-2"><Check className="h-4 w-4" /> Mark ready</Button>}
                           {order.status === "ready" && <Button onClick={() => updateOrderStatus(order.id, "completed")} disabled={updatingId === order.id}>Complete handover</Button>}
-                          <Button variant="outline" onClick={() => setActiveTab("payments")}>Payment: {order.payment_status.replace("_", " ")}</Button>
+                          <Button variant="outline" onClick={() => switchTab("payments")}>Payment: {order.payment_status.replace("_", " ")}</Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -893,7 +933,7 @@ const OwnerConsole: React.FC = () => {
             <div className="relative max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder="Search customer, mobile or UTR…" value={paymentSearch} onChange={(event) => setPaymentSearch(event.target.value)} /></div>
             <div className="space-y-3">
               {filteredPayments.map((order) => (
-                <Card key={order.id}><CardContent className="p-4"><div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center"><div><div className="flex flex-wrap items-center gap-2"><strong>#{order.id.slice(0, 8).toUpperCase()}</strong><Badge className={statusTone[order.payment_status]}>{order.payment_status.replace("_", " ")}</Badge><Badge variant="outline">{order.payment_method}</Badge></div><p className="mt-1 text-sm">{order.customer_name} · {order.customer_mobile}</p><p className="mt-1 text-xs text-muted-foreground">{format(parseISO(order.created_at), "dd MMM yyyy, HH:mm")} · Ref: {order.payment_ref || "Not supplied"}</p></div><div className="flex flex-wrap items-center gap-2"><span className="mr-2 text-xl font-bold">{money(order.total_amount)}</span><Button size="sm" onClick={() => updatePaymentStatus(order.id, "paid")} disabled={updatingId === order.id}>Verified paid</Button><Button size="sm" variant="outline" onClick={() => updatePaymentStatus(order.id, "failed")} disabled={updatingId === order.id}>Failed</Button><Button size="sm" variant="outline" onClick={() => updatePaymentStatus(order.id, "refunded")} disabled={updatingId === order.id}>Refunded</Button></div></div></CardContent></Card>
+                <Card key={order.id}><CardContent className="p-4"><div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center"><div><div className="flex flex-wrap items-center gap-2"><strong>#{foodCode(order.id)}</strong><Badge className={statusTone[order.payment_status]}>{order.payment_status.replace("_", " ")}</Badge><Badge variant="outline">{order.payment_method}</Badge></div><p className="mt-1 text-sm">{order.customer_name} · {order.customer_mobile}</p><p className="mt-1 text-xs text-muted-foreground">{format(parseISO(order.created_at), "dd MMM yyyy, HH:mm")} · Ref: {order.payment_ref || "Not supplied"}</p></div><div className="flex flex-wrap items-center gap-2"><span className="mr-2 text-xl font-bold">{money(order.total_amount)}</span><Button size="sm" onClick={() => updatePaymentStatus(order.id, "paid")} disabled={updatingId === order.id}>Verified paid</Button><Button size="sm" variant="outline" onClick={() => updatePaymentStatus(order.id, "failed")} disabled={updatingId === order.id}>Failed</Button><Button size="sm" variant="outline" onClick={() => updatePaymentStatus(order.id, "refunded")} disabled={updatingId === order.id}>Refunded</Button></div></div></CardContent></Card>
               ))}
             </div>
           </TabsContent>
