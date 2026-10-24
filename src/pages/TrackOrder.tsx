@@ -67,12 +67,13 @@ const modeLabel: Record<string, string> = { pickup: "Pickup", dine_in: "Dine-in"
 
 const foodStep = (order: TrackedOrder) => Math.max(0, FOOD_STEPS.findIndex((step) => step.key === order.status));
 
+/** The latest merch step reached. Pickup steps only count once the payment is verified. */
 const merchStep = (order: TrackedOrder) => {
+  if (order.payment_status === "paid_unverified") return 1;
+  if (order.payment_status !== "paid") return 0;
   if (order.status === "collected") return 4;
   if (order.status === "ready") return 3;
-  if (order.payment_status === "paid") return 2;
-  if (order.payment_status === "paid_unverified") return 1;
-  return 0;
+  return 2;
 };
 
 /** Cancelled, expired, failed or refunded orders stop moving; so does a finished one. */
@@ -90,34 +91,47 @@ const lostReason = (order: TrackedOrder): string | null => {
   return null;
 };
 
+/**
+ * `current` is the latest step the order has REACHED. Every reached step is ticked;
+ * the latest one is highlighted with its explanation, and the next one is shown as
+ * "Up next". A stopped order (cancelled, expired, ...) shows only what it reached.
+ */
 const Stepper: React.FC<{ steps: { key: string; label: string; hint: string }[]; current: number; stopped: boolean }> = ({
   steps,
   current,
   stopped,
 }) => (
-  <ol className="space-y-0">
+  <ol>
     {steps.map((step, index) => {
-      const done = index < current || (index === current && !stopped && index === steps.length - 1);
-      const active = index === current && !done && !stopped;
+      const reached = index <= current;
+      const latest = index === current && !stopped;
+      const next = index === current + 1 && !stopped;
       return (
-        <li key={step.key} className="flex gap-3" aria-current={active ? "step" : undefined}>
+        <li key={step.key} className="flex gap-3" aria-current={latest ? "step" : undefined}>
           <div className="flex flex-col items-center">
             <span
               className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${
-                done
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : active
-                    ? "border-primary bg-primary/10 text-primary"
+                reached
+                  ? `border-primary bg-primary text-primary-foreground ${latest ? "ring-4 ring-primary/20" : ""}`
+                  : next
+                    ? "border-dashed border-primary/60 text-primary"
                     : "border-border text-muted-foreground"
               }`}
             >
-              {done ? <Check className="h-4 w-4" aria-hidden /> : index + 1}
+              {reached ? <Check className="h-4 w-4" aria-hidden /> : index + 1}
             </span>
             {index < steps.length - 1 && <span className={`my-1 w-0.5 flex-1 ${index < current ? "bg-primary" : "bg-border"}`} />}
           </div>
           <div className="pb-5">
-            <p className={`font-semibold leading-7 ${done || active ? "text-foreground" : "text-muted-foreground"}`}>{step.label}</p>
-            {active && <p className="text-sm text-muted-foreground">{step.hint}</p>}
+            <p className={`flex flex-wrap items-center gap-2 leading-7 ${reached ? "font-semibold text-foreground" : "font-medium text-muted-foreground"}`}>
+              {step.label}
+              {latest && (
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">Now</span>
+              )}
+              {next && <span className="text-xs font-normal text-muted-foreground">Up next</span>}
+              <span className="sr-only">{reached ? (latest ? "(current step)" : "(done)") : "(not yet)"}</span>
+            </p>
+            {latest && <p className="text-sm text-muted-foreground">{step.hint}</p>}
           </div>
         </li>
       );
