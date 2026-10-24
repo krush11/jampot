@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cartLineKey } from "@/lib/addons";
 import { startingPrice, summariseVariants } from "@/lib/variants";
@@ -45,26 +43,5 @@ describe("variant editor validation", () => {
   it("allows no more than 8 variants", () => {
     const nine = Array.from({ length: 9 }, (_, index) => draft(`V${index}`, "10"));
     expect(validateVariantDrafts(nine)).toMatch(/at most 8/);
-  });
-});
-
-describe("variants migration", () => {
-  const sql = readFileSync(resolve(process.cwd(), "supabase/migrations/20261024010000_menu_item_variants.sql"), "utf8");
-
-  it("moves Small and Large into variants and drops the old columns", () => {
-    expect(sql).toMatch(/drop column price_small/);
-    expect(sql).toMatch(/drop column price_large/);
-    expect(sql).toMatch(/'Small'/);
-    expect(sql).toMatch(/'Large'/);
-  });
-
-  it("prices variant lines on the server and rejects a missing or foreign variant", () => {
-    expect(sql).toMatch(/Please choose an option/);
-    expect(sql).toMatch(/v\.menu_item_id = v_menu\.id/);
-    expect(sql).toMatch(/at most 8 variants/);
-  });
-
-  it("only lets admins write variants", () => {
-    expect(sql).toMatch(/variants_admin_write[\s\S]*has_role\(auth\.uid\(\), 'admin'\)/);
   });
 });

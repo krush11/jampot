@@ -1,1 +1,7 @@
-project_id = "djurdpyatmugoeblsnbq"
+# Local Supabase CLI settings. The real project is chosen with `npx supabase link`.
+project_id = "cafe-jampot"
+
+[db.seed]
+# `npx supabase db push --include-seed` loads the menu and merch catalogue into a NEW project.
+enabled = true
+sql_paths = ["./seed.sql"]

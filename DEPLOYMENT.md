@@ -4,13 +4,21 @@ This deployment keeps Supabase as the managed backend and runs the compiled web 
 
 ## 1. Prepare Supabase
 
-Back up the production database before applying migrations. The menu migration replaces the existing menu and clears legacy stock flags, and the loyalty migration permanently drops the points and streak columns from `profiles`.
+The whole database is defined by one migration, `supabase/migrations/20261024100000_baseline.sql` (tables, row level security, functions, triggers, privileges, realtime, the merch photo bucket and the scheduled job), plus `supabase/seed.sql` with the starting menu and merch catalogue.
+
+**New project** (empty Supabase project):
 
 ```sh
 npx supabase login
 npx supabase link --project-ref YOUR_PROJECT_ID
-npx supabase db push
+npx supabase db push --include-seed
 ```
+
+`--include-seed` loads the menu (categories, items, variants, add-ons, stock switches, store settings) and the merch products and sizes. Merch photos are files, not rows: re-upload them in the owner console (Merch → Products → Edit). Orders, customers and team roles are never copied.
+
+**Existing project** (already on the baseline): back up first, then run `npx supabase db push` without `--include-seed`; it applies only migrations added after the baseline. Never run `seed.sql` against a project that already has data.
+
+**Changing the schema later:** add a new file in `supabase/migrations/` (for example `npx supabase migration new add_something`) and keep the baseline untouched.
 
 In Supabase Authentication settings:
 
@@ -20,15 +28,11 @@ In Supabase Authentication settings:
 - Use the platform's strongest available password and rate-limit settings.
 - Never expose or place the service-role key in Vite environment variables.
 
-The migrations also set up the merch shop, so `db push` creates:
+The baseline also sets up the merch shop, so `db push` creates:
 
 - the `merch_*` tables, their row level security, and the order functions (`place_merch_order`, `submit_merch_payment`, `receive_merch_stock`, `set_merch_arrival`);
 - a public `merch` storage bucket for product photos (5 MB, JPEG/PNG/WebP, writable only by admins);
 - a **`pg_cron` job** (`expire-merch-holds`, every minute) that releases unpaid payment holds after 30 minutes. If `db push` stops on `create extension pg_cron`, enable **pg_cron** under Supabase **Database → Extensions** and run it again. Without the job, expired holds are only released when someone places an order or opens the owner console.
-
-The add-ons migration (`20261023000000_menu_addons.sql`) turns the four old extras (Add On Egg, Extra 2 Toasted Bread and Extra Cheese for grill and pasta) into add-ons on the dishes they belong to and removes them as separate dishes. Check the result in the owner console and adjust which dishes offer which add-on.
-
-`supabase/seed_merch_samples.sql` adds two sample products for reviewing the shop. It is not part of the migrations; run it manually on a development project only.
 
 Bootstrap the first administrator once, from the Supabase SQL editor, after that person has registered through `/auth`:
 

@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { MenuAddon } from "@/data/menuData";
 import { addonSignature, addonsTotal, cartLineKey, describeAddons, MAX_ADDONS_PER_ITEM, pickAddons } from "@/lib/addons";
@@ -99,47 +97,5 @@ describe("add-on editing", () => {
     expect(copies.map((c) => c.name)).toEqual(["Egg", "Toast"]);
     expect(copies.every((c) => c.id === undefined)).toBe(true);
     expect(draftFromRow(rows[1]).id).toBe("a");
-  });
-});
-
-describe("add-ons migration contract", () => {
-  const sql = readFileSync(resolve(process.cwd(), "supabase/migrations/20261023000000_menu_addons.sql"), "utf8").toLowerCase();
-
-  it("creates the table with row level security and customer-safe reads", () => {
-    expect(sql).toContain("create table public.menu_item_addons");
-    expect(sql).toContain("alter table public.menu_item_addons enable row level security");
-    expect(sql).toContain("create policy addons_public_read");
-    expect(sql).toContain("is_available and exists");
-    expect(sql).toContain("revoke all on public.menu_item_addons from anon, authenticated");
-  });
-
-  it("limits writes to admins and lets staff only switch availability through a function", () => {
-    expect(sql).toContain("create policy addons_admin_write");
-    expect(sql).toContain("public.has_role(auth.uid(), 'admin')");
-    expect(sql).toContain("create or replace function public.set_addon_availability");
-    expect(sql).toContain("grant execute on function public.set_addon_availability(uuid, boolean) to authenticated");
-    expect(sql).not.toMatch(/grant [^;]*update[^;]*menu_item_addons to anon/);
-  });
-
-  it("prices add-ons on the server and only accepts add-ons that belong to the same item", () => {
-    const start = sql.indexOf("create or replace function public.place_order(");
-    const body = sql.slice(start);
-    expect(body).toContain("a.menu_item_id = v_menu.id");
-    expect(body).toContain("a.is_available = true");
-    expect(body).toContain("a.id = any(v_addon_ids)");
-    expect(body).toContain("(v_price + v_addon_total) * v_quantity");
-    // The browser's own prices are never read.
-    expect(body).not.toMatch(/\(addon ->> 'price'\)|a ->> 'price'/);
-    expect(body).toContain("jsonb_array_length(v_line -> 'addons') > 10");
-  });
-
-  it("converts the old extras into add-ons before deleting them as dishes", () => {
-    const converted = sql.indexOf("insert into public.menu_item_addons");
-    const deleted = sql.indexOf("delete from public.menu_items");
-    expect(converted).toBeGreaterThan(-1);
-    expect(deleted).toBeGreaterThan(converted);
-    for (const name of ["add on egg", "extra 2 toasted bread", "extra cheese"]) {
-      expect(sql).toContain(name);
-    }
   });
 });

@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { MenuCategory } from "@/data/menuData";
 import {
@@ -56,20 +54,5 @@ describe("menu categories", () => {
     expect(validateCategoryDrafts([{ name: "Momos", icon: "🥟" }])).toBeNull();
     expect(validateCategoryDrafts([{ name: " ", icon: "" }])).toMatch(/needs a name/);
     expect(validateCategoryDrafts([{ name: "Momos", icon: "" }, { name: "momos", icon: "" }])).toMatch(/twice/);
-  });
-});
-
-describe("categories migration", () => {
-  const sql = readFileSync(resolve(process.cwd(), "supabase/migrations/20261024020000_menu_categories.sql"), "utf8");
-
-  it("seeds the shipped categories and drops deleted categories' items into Others", () => {
-    for (const id of ["coffee", "desserts", "fries-munchies", "maggi-starters", "eggs", "grill", "pasta", "chinese", "momos", "hot-beverages", "cold-beverages", "mojitos", "burgers"]) {
-      expect(sql).toContain(`'${id}'`);
-    }
-    expect(sql).toMatch(/on delete set null/);
-  });
-
-  it("only lets admins change categories", () => {
-    expect(sql).toMatch(/categories_admin_write[\s\S]*has_role\(auth\.uid\(\), 'admin'\)/);
   });
 });

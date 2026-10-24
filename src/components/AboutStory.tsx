@@ -15,7 +15,7 @@ const AboutStory: React.FC = () => (
       </h2>
       <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
         <p>
-          Café Jampot opened in 2022 — a small corner where you could grab something honest between
+          Café Jampot opened in 2022 - a small corner where you could grab something honest between
           lectures: hot fries, fresh momos, a cold coffee strong enough for an all-nighter. No frills,
           no shortcuts. Real ingredients, made to order, handed over with a smile.
         </p>
