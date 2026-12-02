@@ -4,8 +4,8 @@
 -- Apply it to a NEW project right after the baseline migration:
 --   npx supabase db push --include-seed
 -- It is not meant for an existing database (rows would clash with what is there).
--- Merch photos are files in the storage bucket, not rows: re-upload them in the
--- owner console (Merch -> Products -> Edit) on a new project.
+-- The catalogue's merch photos ship with the website (public/merch/); photos
+-- uploaded later in the owner console live in storage and are not copied.
 -- Orders, customers, interest sign-ups and team roles are deliberately not included.
 
 begin;
@@ -168,15 +168,23 @@ insert into public.stock_status select * from json_populate_recordset(null::publ
 -- delivery_settings
 insert into public.delivery_settings select * from json_populate_recordset(null::public.delivery_settings, '[{"id": "6f507f54-efea-4908-a9ce-8e67c7daabd0", "is_open": true, "updated_at": "2026-10-22T14:09:37.290615+00:00", "dine_in_only": false, "admin_override": false}]');
 
--- merch_products
-insert into public.merch_products select * from json_populate_recordset(null::public.merch_products, '[{"id":"f0aac723-e465-4b5d-9c80-0f2255a37eb9","slug":"jampot-classic-tee","name":"Jampot Classic Tee","description":"Soft cotton tee with the Jampot jar on the chest. Unisex fit.","base_price":499.00,"image_paths":[],"is_active":true,"expected_arrival":null,"arrival_note":null,"sort_order":1,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-22T16:35:28.38353+00:00"}, 
- {"id":"de5c6ff2-ebb3-44d3-8fea-9b2f7957e7fb","slug":"jampot-ceramic-mug","name":"Jampot Ceramic Mug","description":"A 300 ml glazed ceramic mug for your late-night chai.","base_price":299.00,"image_paths":[],"is_active":true,"expected_arrival":null,"arrival_note":null,"sort_order":2,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-23T13:54:44.192638+00:00"}]');
+-- merch_products (the final catalogue; same rows as supabase/merch_catalogue.sql)
+insert into public.merch_products (id, slug, name, description, base_price, image_paths, is_active, sort_order) values
+  ('58654240-b94d-5518-a10a-ac1b32414a47', 'xlri-sipper', 'XLRI Sipper', 'Matte black sipper with a flip lid and the XLRI crest. Photos are for reference; actual colours may vary.', 599, array['/merch/sipper.webp']::text[], true, 1),
+  ('68bb02d8-55de-58eb-93b7-9f6a6814190a', 'xlri-ceramic-mug', 'XLRI Ceramic Mug', 'Ceramic mug with the XLRI logo and a line drawing of the campus. Choose white or black. Photos are for reference; actual colours may vary.', 300, array['/merch/mugs.webp', '/merch/mug-white.webp', '/merch/mug-black.webp']::text[], true, 2),
+  ('1a5213df-0284-5667-9f6c-5f32ad3cf850', 'xlri-diary', 'XLRI Diary', 'Black hardbound diary with an elastic band, the XLRI logo on the cover and the campus drawn along the bottom. Photos are for reference; actual colours may vary.', 300, array['/merch/diary.webp']::text[], true, 3),
+  ('7eb7f953-d22b-5b69-b2bd-796dee63e982', 'xlri-diary-pen-combo', 'Diary + Pen Combo', 'The XLRI diary together with the XLRI pen in its case. Photos are for reference; actual colours may vary.', 350, array['/merch/diary-pen-combo.webp', '/merch/diary.webp', '/merch/pen-case.webp']::text[], true, 4),
+  ('4bad1d99-7101-541e-9ebb-29ac79dd6fc7', 'xlri-pen-with-case', 'XLRI Pen with Case', 'Black pen with the XLRI logo, in a clear presentation case. Photos are for reference; actual colours may vary.', 150, array['/merch/pen-case.webp']::text[], true, 5),
+  ('c8bea424-a282-5746-81bf-4bb05f6afeb7', 'xlri-keychain', 'XLRI Keychain', 'Round black metal keychain: the XLRI crest on the front and XLRI on the back. Photos are for reference; actual colours may vary.', 150, array['/merch/keychain.webp']::text[], true, 6);
 
--- merch_variants
-insert into public.merch_variants select * from json_populate_recordset(null::public.merch_variants, '[{"id":"3ebe667c-0490-4773-b3b0-1a6b86389924","product_id":"de5c6ff2-ebb3-44d3-8fea-9b2f7957e7fb","label":"Default","price_override":null,"stock":48,"is_active":true,"sort_order":0,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-24T10:20:13.282928+00:00"}, 
- {"id":"1ffadef7-6736-4b1a-a842-83ebfd503c2d","product_id":"f0aac723-e465-4b5d-9c80-0f2255a37eb9","label":"S","price_override":null,"stock":0,"is_active":true,"sort_order":0,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-22T16:35:28.551358+00:00"}, 
- {"id":"5db50a55-a5f9-4829-b763-b4a25dddb8f1","product_id":"f0aac723-e465-4b5d-9c80-0f2255a37eb9","label":"M","price_override":null,"stock":0,"is_active":true,"sort_order":1,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-22T16:35:28.551358+00:00"}, 
- {"id":"4ca900e1-be34-4a91-8db3-417fc6ceaf47","product_id":"f0aac723-e465-4b5d-9c80-0f2255a37eb9","label":"L","price_override":null,"stock":0,"is_active":true,"sort_order":2,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-22T16:35:28.551358+00:00"}, 
- {"id":"7d532dd2-f91e-49fe-ae3e-ea3dfe41f1d6","product_id":"f0aac723-e465-4b5d-9c80-0f2255a37eb9","label":"XL","price_override":null,"stock":0,"is_active":true,"sort_order":3,"created_at":"2026-10-22T15:06:17.612972+00:00","updated_at":"2026-10-22T16:35:28.551358+00:00"}]');
+-- merch_variants (stock starts at 0)
+insert into public.merch_variants (id, product_id, label, stock, is_active, sort_order) values
+  ('974721d6-699a-5007-ac20-5a67b900828c', '58654240-b94d-5518-a10a-ac1b32414a47', 'Default', 0, true, 0),
+  ('18aab762-dfa5-568c-b57d-375d78c59aa1', '68bb02d8-55de-58eb-93b7-9f6a6814190a', 'White', 0, true, 0),
+  ('d8d34755-44a6-59db-8e28-e41606c927b3', '68bb02d8-55de-58eb-93b7-9f6a6814190a', 'Black', 0, true, 1),
+  ('5d91fd40-eb0d-5d97-8aeb-202a5e87196a', '1a5213df-0284-5667-9f6c-5f32ad3cf850', 'Default', 0, true, 0),
+  ('5f23ffb4-8cbd-5083-9a0d-ce9867e3fdfb', '7eb7f953-d22b-5b69-b2bd-796dee63e982', 'Default', 0, true, 0),
+  ('09f2072d-523f-5b2c-b0ca-27f1e0160491', '4bad1d99-7101-541e-9ebb-29ac79dd6fc7', 'Default', 0, true, 0),
+  ('64f699cf-1358-56c6-9a52-57d84705f1a1', 'c8bea424-a282-5746-81bf-4bb05f6afeb7', 'Default', 0, true, 0);
 
 commit;

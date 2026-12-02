@@ -31,8 +31,11 @@ export const money = (amount: number | string | null | undefined) =>
 /** Merch order code, e.g. M-AB12CD34. */
 export const orderCode = merchCode;
 
+/** Photos shipped with the site (the catalogue's, e.g. "/merch/sipper.webp") rather than uploaded to storage. */
+export const isBundledImage = (path: string) => path.startsWith("/");
+
 export const merchImageUrl = (path: string) =>
-  supabase.storage.from(MERCH_BUCKET).getPublicUrl(path).data.publicUrl;
+  isBundledImage(path) ? path : supabase.storage.from(MERCH_BUCKET).getPublicUrl(path).data.publicUrl;
 
 export const parseVariantChips = (json: Json | null): SkuVariantChip[] =>
   Array.isArray(json) ? (json as unknown as SkuVariantChip[]) : [];

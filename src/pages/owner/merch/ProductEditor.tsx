@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { MAX_PHOTOS, MERCH_BUCKET, merchImageUrl, resizeImage, slugify, type ProductWithVariants } from "@/lib/merch";
+import { isBundledImage, MAX_PHOTOS, MERCH_BUCKET, merchImageUrl, resizeImage, slugify, type ProductWithVariants } from "@/lib/merch";
 
 interface VariantDraft {
   key: string;
@@ -147,7 +147,9 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
       variants: current.variants.map((variant) => (variant.key === key ? { ...variant, ...patch } : variant)),
     }));
 
-  const removeStored = async (paths: string[]) => {
+  const removeStored = async (allPaths: string[]) => {
+    // Catalogue photos ship with the site; only uploaded ones live in storage.
+    const paths = allPaths.filter((path) => !isBundledImage(path));
     if (!paths.length) return;
     const { error } = await supabase.storage.from(MERCH_BUCKET).remove(paths);
     if (error) console.error("Could not remove merch photos:", error);

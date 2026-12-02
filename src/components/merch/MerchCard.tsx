@@ -23,17 +23,15 @@ const MerchCard: React.FC<{ product: ProductWithVariants }> = ({ product }) => {
               alt={product.name}
               loading="lazy"
               className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
-                summary.purchasable ? "" : "opacity-60"
-              } ${hover ? "group-hover:opacity-0" : ""}`}
+                hover ? "group-hover:opacity-0" : ""
+              }`}
             />
             {hover && (
               <img
                 src={merchImageUrl(hover)}
                 alt=""
                 loading="lazy"
-                className={`absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${
-                  summary.purchasable ? "" : "grayscale"
-                }`}
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               />
             )}
           </>
