@@ -16,7 +16,7 @@ npx supabase db push --include-seed
 
 `--include-seed` loads the menu (categories, items, variants, add-ons, stock switches, store settings) and the merch products and sizes. Merch photos are files, not rows: re-upload them in the owner console (Merch → Products → Edit). Orders, customers and team roles are never copied.
 
-**Merch catalogue:** `supabase/merch_catalogue.sql` loads the final XLRI merch range (Sipper, Ceramic Mug in white or black, Diary, Diary + Pen Combo, Pen with Case, Keychain) into an existing database and removes other merch products. Run `npx supabase db query --remote -f supabase/merch_catalogue.sql`; re-running it updates names, prices and photos without touching stock. Its photos are in `public/merch/` and ship with the site.
+**Merch catalogue:** `supabase/merch_catalogue.sql` loads the final XLRI merch range (Sipper, Ceramic Mug in white or black, Diary, Diary + Pen Combo, Pen, Keychain) into an existing database and removes other merch products. Run `npx supabase db query --remote -f supabase/merch_catalogue.sql`; re-running it updates names, prices and photos without touching stock. Its photos are in `public/merch/` and ship with the site.
 
 **Existing project** (already on the baseline): back up first, then run `npx supabase db push` without `--include-seed`; it applies only migrations added after the baseline. Never run `seed.sql` against a project that already has data.
 
