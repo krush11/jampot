@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { format, parseISO, subDays } from "date-fns";
 import {
   BarChart3,
@@ -38,7 +38,6 @@ import {
 import { STATION_LABEL, isReleasedToKitchen, type Station } from "@/lib/kitchen";
 import { categoriesForMenu, categoryFromRow, menuOfCategory, resolveCategoryId, sortCategories, stationFor } from "@/lib/menuCategories";
 import CategoriesDialog from "@/pages/owner/CategoriesDialog";
-import { CAFE_UPI_ID, IS_UPI_CONFIGURED } from "@/lib/payment";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -132,6 +131,23 @@ const navItems: Array<{ id: OwnerTab; label: string; icon: React.ElementType; se
 
 const sectionOf = (tab: OwnerTab): OwnerSection => navItems.find((item) => item.id === tab)?.section ?? "food";
 
+/** Each tab's address inside its section: /owner/<section>/<slug>. */
+const tabSlug: Record<OwnerTab, string> = {
+  live: "live",
+  jampot: "jampot-menu",
+  bistro: "bistro-menu",
+  payments: "payments",
+  analytics: "analytics",
+  merch: "products",
+  merchOrders: "orders",
+  team: "team",
+  settings: "settings",
+};
+
+const isSection = (value: string | undefined): value is OwnerSection => value === "food" || value === "merch" || value === "general";
+
+const ownerPath = (tab: OwnerTab) => `/owner/${sectionOf(tab)}/${tabSlug[tab]}`;
+
 const statusTone: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800 border-amber-200",
   preparing: "bg-blue-100 text-blue-800 border-blue-200",
@@ -195,13 +211,28 @@ const OwnerConsole: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
+  // The URL decides what is shown: /owner/food/live, /owner/merch/orders, /owner/general/team ...
+  const params = useParams<{ section?: string; tab?: string }>();
   const [role, setRole] = useState<OwnerRole | null>(null);
+
+  const requestedSection: OwnerSection = isSection(params.section) ? params.section : "food";
+  const firstTabOf = (target: OwnerSection): OwnerTab =>
+    target === "merch" ? "merch" : target === "general" ? (role === "admin" ? "team" : "settings") : "live";
+  const requestedTab = navItems.find((item) => item.section === requestedSection && tabSlug[item.id] === params.tab)?.id;
+  // Staff cannot open the admin-only Team tab.
+  const activeTab: OwnerTab =
+    requestedTab && !(requestedTab === "team" && role !== "admin") ? requestedTab : firstTabOf(requestedSection);
+  const section = sectionOf(activeTab);
+  const switchTab = (tab: OwnerTab) => navigate(ownerPath(tab));
+
+  // Tidy the address (e.g. /owner or /owner/merch) to the tab actually shown, once the role is known.
+  useEffect(() => {
+    if (!role) return;
+    if (params.section !== section || params.tab !== tabSlug[activeTab]) navigate(ownerPath(activeTab), { replace: true });
+  }, [activeTab, navigate, params.section, params.tab, role, section]);
   const [authLoading, setAuthLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<OwnerTab>("live");
-  const section = sectionOf(activeTab);
-  const switchTab = (tab: OwnerTab) => setActiveTab(tab);
   const merch = useMerchData(role !== null);
   const [orders, setOrders] = useState<OwnerOrder[]>([]);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
@@ -934,7 +965,6 @@ const OwnerConsole: React.FC = () => {
 
           <TabsContent value="settings" className="grid gap-4 lg:grid-cols-2">
             <Card><CardHeader><CardTitle className="flex items-center gap-2"><Store className="h-5 w-5" /> Ordering status</CardTitle><CardDescription>Changes are reflected on the customer menu in real time.</CardDescription></CardHeader><CardContent className="space-y-4"><div className="flex items-center justify-between rounded-xl border p-4"><div><p className="font-medium">Online ordering</p><p className="text-xs text-muted-foreground">Pickup and delivery checkout</p></div><Switch checked={delivery.is_open} onCheckedChange={(checked) => updateDelivery({ is_open: checked, dine_in_only: checked ? false : delivery.dine_in_only, admin_override: false })} disabled={updatingId === "delivery"} /></div><div className="flex items-center justify-between rounded-xl border p-4"><div><p className="font-medium">Dine-in only</p><p className="text-xs text-muted-foreground">Allow dine-in while online ordering is closed</p></div><Switch checked={delivery.dine_in_only} onCheckedChange={(checked) => updateDelivery({ is_open: checked ? false : delivery.is_open, dine_in_only: checked, admin_override: false })} disabled={updatingId === "delivery"} /></div></CardContent></Card>
-            <Card><CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Production readiness</CardTitle></CardHeader><CardContent className="space-y-3">{[{ label: "Database menu migrated", ok: menuDbReady }, { label: "UPI account configured", ok: IS_UPI_CONFIGURED }, { label: "Server-authoritative order RPC", ok: menuDbReady }, { label: "Owner role protection", ok: true }].map((check) => <div key={check.label} className="flex items-center justify-between rounded-xl border p-3"><span className="text-sm">{check.label}</span><Badge className={check.ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>{check.ok ? "Ready" : "Action needed"}</Badge></div>)}{IS_UPI_CONFIGURED && <p className="text-xs text-muted-foreground">UPI payee: {CAFE_UPI_ID}</p>}</CardContent></Card>
           </TabsContent>
         </main>
       </Tabs>

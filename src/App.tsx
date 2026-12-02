@@ -53,9 +53,10 @@ const App = () => {
           </Route>
           <Route path="/track" element={<TrackOrder />} />
           <Route path="/auth" element={<Auth />} />
+          {/* /owner/<food|merch|general>/<tab>; /owner alone opens Food → Live Orders. */}
           <Route path="/owner" element={<OwnerConsole />} />
-          {/* Merch management now lives in the owner console's Merch tabs. */}
-          <Route path="/owner/merch" element={<Navigate to="/owner" replace />} />
+          <Route path="/owner/:section" element={<OwnerConsole />} />
+          <Route path="/owner/:section/:tab" element={<OwnerConsole />} />
           <Route path="/admin" element={<Navigate to="/owner" replace />} />
           <Route path="/dashboard" element={<Navigate to="/owner" replace />} />
           <Route path="/privacy" element={<LegalPage slug="privacy" />} />
