@@ -19,7 +19,7 @@ const Footer: React.FC = () => {
             <div>
               <p className="mb-2 text-xs uppercase tracking-[0.2em] text-white/60">Hours</p>
               <p className="flex items-center gap-2 text-white/85">
-                <Clock className="h-3.5 w-3.5" /> Daily · 6:30 pm – 1:00 am
+                <Clock className="h-3.5 w-3.5" /> Daily · 7:00 pm – 3:00 am
               </p>
               <p className="mt-1.5 flex items-center gap-2 text-white/60">
                 <MapPin className="h-3.5 w-3.5" /> XLRI Campus

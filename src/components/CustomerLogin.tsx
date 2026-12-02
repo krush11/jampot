@@ -46,10 +46,14 @@ const CustomerLogin: React.FC<{
       return;
     }
     setBusy(true);
-    const err = await signUp(email, password, name);
+    const { error: err, confirmEmail } = await signUp(email, password, name);
     setBusy(false);
     if (err) {
       toast({ title: "Couldn't create account", description: err, variant: "destructive" });
+      return;
+    }
+    if (confirmEmail) {
+      toast({ title: "Check your email", description: `We sent a confirmation link to ${email.trim()}. Open it, then log in.` });
       return;
     }
     toast({ title: "Account created!", description: "Welcome to Café Jampot." });

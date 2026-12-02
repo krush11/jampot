@@ -107,7 +107,7 @@ const DOCS: Record<string, Doc> = {
         ] },
       ] },
       { h: "Hours", body: [
-        "Open daily · 6:30 pm to 1:00 am (ordering may be paused on some days at the café's discretion).",
+        "Open daily · 7:00 pm to 3:00 am (ordering may be paused on some days at the café's discretion).",
       ] },
     ],
   },

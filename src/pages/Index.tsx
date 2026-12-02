@@ -13,7 +13,6 @@ import SearchBar from "@/components/SearchBar";
 import type { VegFilterType } from "@/components/VegFilter";
 import FloatingCart from "@/components/FloatingCart";
 import CartSheet from "@/components/CartSheet";
-import TrustStrip from "@/components/TrustStrip";
 import Footer from "@/components/Footer";
 import {
   fallbackCategories,
@@ -535,7 +534,6 @@ const IndexContent: React.FC = () => {
       </main>
 
       {!isDeliveryLoading && <AboutStory />}
-      {!isDeliveryLoading && <TrustStrip />}
       <Footer />
 
       {!isDeliveryLoading && isDeliveryOpen && (

@@ -50,16 +50,11 @@ const Merch: React.FC = () => {
             Jampot merch
           </motion.p>
           <motion.h1 variants={fadeUp} initial="hidden" animate="show" custom={1} className="max-w-[12ch] font-display text-[clamp(46px,8vw,96px)] font-extrabold leading-[0.98] tracking-[-0.03em] text-foreground">
-            Wear the <span className="text-primary">jar.</span>
+            XLRI merch, from <span className="text-primary">Jampot.</span>
           </motion.h1>
           <motion.p variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-6 max-w-[46ch] text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Little things made with our favourite corner of campus in mind. Order online, pick up at the café.
+            Sippers, mugs, diaries and more with the XLRI crest. Order online and pick it up at the café.
           </motion.p>
-          <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-8 flex flex-wrap gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <span className="rounded-full border border-border px-3.5 py-2">Pickup at the café</span>
-            <span className="rounded-full border border-border px-3.5 py-2">Pay with UPI</span>
-            <span className="rounded-full border border-border px-3.5 py-2">Ask us to restock</span>
-          </motion.div>
         </div>
       </section>
 

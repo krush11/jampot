@@ -23,6 +23,7 @@ const friendlyAuthError = (message: string, action: "login" | "signup") => {
     return "The account database is not ready yet. The production Supabase migrations must be applied first.";
   }
   if (normalized.includes("invalid email")) return "Enter a valid email address.";
+  if (normalized.includes("email not confirmed")) return "Confirm your email first: open the link we sent you, then log in.";
   return action === "signup" ? `Unable to create account: ${message}` : "Invalid email or password. Please try again.";
 };
 
@@ -135,8 +136,8 @@ const Auth: React.FC = () => {
       });
     } else {
       toast({
-        title: "Account Created",
-        description: "Please contact admin to get staff access.",
+        title: "Account created",
+        description: "Check your email and open the confirmation link, then ask an admin for staff access.",
       });
     }
 
