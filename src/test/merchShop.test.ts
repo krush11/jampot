@@ -32,6 +32,7 @@ const product = (over: Partial<ProductWithVariants> = {}, variants: MerchVariant
   base_price: 499,
   image_paths: [],
   is_active: true,
+  is_combo: false,
   expected_arrival: null,
   arrival_note: null,
   sort_order: 0,

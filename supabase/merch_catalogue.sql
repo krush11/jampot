@@ -20,7 +20,7 @@ insert into public.merch_products (id, slug, name, description, base_price, imag
   ('58654240-b94d-5518-a10a-ac1b32414a47', 'xlri-sipper', 'XLRI Sipper', 'Matte black sipper with a flip lid and the XLRI crest. Photos are for reference; actual colours may vary.', 599, array['/merch/sipper.webp']::text[], true, 1),
   ('68bb02d8-55de-58eb-93b7-9f6a6814190a', 'xlri-ceramic-mug', 'XLRI Ceramic Mug', 'Ceramic mug with the XLRI logo and a line drawing of the campus. Choose white or black. Photos are for reference; actual colours may vary.', 300, array['/merch/mugs.webp', '/merch/mug-white.webp', '/merch/mug-black.webp']::text[], true, 2),
   ('1a5213df-0284-5667-9f6c-5f32ad3cf850', 'xlri-diary', 'XLRI Diary', 'Black hardbound diary with an elastic band, the XLRI logo on the cover and the campus drawn along the bottom. Photos are for reference; actual colours may vary.', 300, array['/merch/diary.webp']::text[], true, 3),
-  ('7eb7f953-d22b-5b69-b2bd-796dee63e982', 'xlri-diary-pen-combo', 'Diary + Pen Combo', 'The XLRI diary together with the XLRI pen in its case. Photos are for reference; actual colours may vary.', 350, array['/merch/diary-pen-combo.webp', '/merch/diary.webp', '/merch/pen.webp']::text[], true, 4),
+  ('7eb7f953-d22b-5b69-b2bd-796dee63e982', 'xlri-diary-pen-combo', 'Diary + Pen Combo', 'The XLRI diary together with the XLRI pen in its case. Photos are for reference; actual colours may vary.', 400, array['/merch/diary-pen-combo.webp', '/merch/diary.webp', '/merch/pen.webp']::text[], true, 4),
   ('4bad1d99-7101-541e-9ebb-29ac79dd6fc7', 'xlri-pen', 'XLRI Pen', 'Black ballpoint pen with the XLRI logo. Photos are for reference; actual colours may vary.', 150, array['/merch/pen.webp']::text[], true, 5),
   ('c8bea424-a282-5746-81bf-4bb05f6afeb7', 'xlri-keychain', 'XLRI Keychain', 'Round black metal keychain: the XLRI crest on the front and XLRI on the back. Photos are for reference; actual colours may vary.', 150, array['/merch/keychain.webp']::text[], true, 6)
 on conflict (id) do update set
@@ -31,6 +31,9 @@ on conflict (id) do update set
   image_paths = excluded.image_paths,
   is_active = excluded.is_active,
   sort_order = excluded.sort_order;
+
+-- Combos get their own section in the shop.
+update public.merch_products set is_combo = true where slug = 'xlri-diary-pen-combo';
 
 insert into public.merch_variants (id, product_id, label, stock, is_active, sort_order) values
   ('974721d6-699a-5007-ac20-5a67b900828c', '58654240-b94d-5518-a10a-ac1b32414a47', 'Default', 0, true, 0),

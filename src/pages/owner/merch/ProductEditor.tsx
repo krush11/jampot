@@ -37,6 +37,7 @@ interface Draft {
   description: string;
   basePrice: string;
   isActive: boolean;
+  isCombo: boolean;
   expectedArrival: string;
   arrivalNote: string;
   images: string[];
@@ -71,6 +72,7 @@ const initialDraft = (product: ProductWithVariants | null): Draft => {
       description: "",
       basePrice: "",
       isActive: true,
+      isCombo: false,
       expectedArrival: "",
       arrivalNote: "",
       images: [],
@@ -85,6 +87,7 @@ const initialDraft = (product: ProductWithVariants | null): Draft => {
     description: product.description ?? "",
     basePrice: String(product.base_price),
     isActive: product.is_active,
+    isCombo: product.is_combo,
     expectedArrival: product.expected_arrival ?? "",
     arrivalNote: product.arrival_note ?? "",
     images: [...product.image_paths],
@@ -265,6 +268,7 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
         base_price: Number(draft.basePrice),
         image_paths: draft.images,
         is_active: draft.isActive,
+        is_combo: draft.isCombo,
         expected_arrival: draft.expectedArrival || null,
         arrival_note: draft.arrivalNote.trim() || null,
       };
@@ -407,6 +411,13 @@ const ProductEditorForm: React.FC<Omit<ProductEditorProps, "open">> = ({ product
                   <span className="text-xs text-muted-foreground">Hidden products can't be bought.</span>
                 </span>
                 <Switch checked={draft.isActive} onCheckedChange={(checked) => update({ isActive: checked })} />
+              </label>
+              <label className="flex items-center justify-between gap-3 rounded-xl border p-3">
+                <span>
+                  <span className="block text-sm font-medium">Combo</span>
+                  <span className="text-xs text-muted-foreground">A set of items sold together. Shown in the shop's Combos section.</span>
+                </span>
+                <Switch checked={draft.isCombo} onCheckedChange={(checked) => update({ isCombo: checked })} />
               </label>
               <div className="space-y-1.5">
                 <Label htmlFor="merch-arrival">Expected back (optional, shown on sold-out items)</Label>

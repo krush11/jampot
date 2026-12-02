@@ -8,7 +8,7 @@ const MerchCard: React.FC<{ product: ProductWithVariants }> = ({ product }) => {
   const summary = productSummary(product);
   // Out-of-stock products are tagged "Pre-order" on the shop grid instead of "Sold out".
   const badge = summary.purchasable ? summary.badge : { label: "Pre-order", tone: "warn" as const };
-  const [cover, hover] = product.image_paths;
+  const [cover] = product.image_paths;
 
   return (
     <Link
@@ -17,24 +17,13 @@ const MerchCard: React.FC<{ product: ProductWithVariants }> = ({ product }) => {
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-muted">
         {cover ? (
-          <>
-            <img
-              src={merchImageUrl(cover)}
-              alt={product.name}
-              loading="lazy"
-              className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
-                hover ? "group-hover:opacity-0" : ""
-              }`}
-            />
-            {hover && (
-              <img
-                src={merchImageUrl(hover)}
-                alt=""
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              />
-            )}
-          </>
+          // Only the cover photo is shown; the rest are on the product page.
+          <img
+            src={merchImageUrl(cover)}
+            alt={product.name}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
         ) : (
           <div className="grid h-full w-full place-items-center text-muted-foreground" aria-hidden>
             <Shirt className="h-12 w-12" />

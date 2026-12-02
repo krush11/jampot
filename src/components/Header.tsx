@@ -16,7 +16,7 @@ interface HeaderProps {
 }
 
 const navLinkClass = (current: boolean) =>
-  `hidden rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors hover:bg-muted sm:block ${
+  `hidden rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors hover:bg-muted md:block ${
     current ? 'bg-muted text-foreground' : 'text-foreground'
   }`;
 
@@ -32,10 +32,10 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
     <>
       <span className="relative">
         <JampotMark size={30} />
-        {/* The text status pill is hidden on phones, so show it as a dot on the logo. */}
+        {/* The text status pill is hidden on narrow screens, so show it as a dot on the logo. */}
         {showStatus && (
           <span
-            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background sm:hidden ${statusColor}`}
+            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background md:hidden ${statusColor}`}
             role="img"
             aria-label={statusLabel}
           />
@@ -88,21 +88,21 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
             Track order
           </Link>
 
-          <div className="mx-1.5 hidden h-5 w-px bg-border sm:block" />
+          <div className="mx-1.5 hidden h-5 w-px bg-border md:block" />
 
           {showStatus && (
-            <span className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground sm:flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground md:flex">
               <span className={`h-2 w-2 rounded-full ${statusColor} ${isOpen ? 'animate-pulse' : ''}`} />
               {statusLabel}
             </span>
           )}
 
-          {/* Phones have no room for text links, so Merch is an icon there. */}
+          {/* Narrow screens have no room for text links, so Merch and Track order are icons there. */}
           <Link
             to="/merch"
             aria-label="Merch"
             aria-current={active === 'merch' ? 'page' : undefined}
-            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted sm:hidden ${
+            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted md:hidden ${
               active === 'merch' ? 'border-primary bg-primary/10 text-primary' : 'border-border'
             }`}
           >
@@ -113,7 +113,7 @@ const Header: React.FC<HeaderProps> = ({ isOpen, dineInOnly, onOpenCart, cartCou
             to="/track"
             aria-label="Track order"
             aria-current={active === 'track' ? 'page' : undefined}
-            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted sm:hidden ${
+            className={`grid h-10 w-8 place-items-center rounded-xl border text-foreground transition-colors hover:bg-muted md:hidden ${
               active === 'track' ? 'border-primary bg-primary/10 text-primary' : 'border-border'
             }`}
           >

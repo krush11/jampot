@@ -22,7 +22,7 @@ const Footer: React.FC = () => {
                 <Clock className="h-3.5 w-3.5" /> Daily · 7:00 pm – 3:00 am
               </p>
               <p className="mt-1.5 flex items-center gap-2 text-white/60">
-                <MapPin className="h-3.5 w-3.5" /> XLRI Campus
+                <MapPin className="h-3.5 w-3.5" /> XLRI, CH Area (East), Jamshedpur - 831001
               </p>
             </div>
             <div>

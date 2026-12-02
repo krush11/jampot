@@ -25,6 +25,9 @@ const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3 xl:grid
 
 const Merch: React.FC = () => {
   const { data: products, isLoading, isError, refetch, isFetching } = useMerchProducts();
+  // Combos (bundles) get their own section below the single items.
+  const singles = (products ?? []).filter((product) => !product.is_combo);
+  const combos = (products ?? []).filter((product) => product.is_combo);
 
   useEffect(() => {
     const previous = document.title;
@@ -89,13 +92,34 @@ const Merch: React.FC = () => {
             </button>
           </div>
         ) : products && products.length > 0 ? (
-          <ul className={GRID}>
-            {products.map((product) => (
-              <li key={product.id}>
-                <MerchCard product={product} />
-              </li>
-            ))}
-          </ul>
+          <>
+            {singles.length > 0 && (
+              <ul className={GRID}>
+                {singles.map((product) => (
+                  <li key={product.id}>
+                    <MerchCard product={product} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {combos.length > 0 && (
+              <section className={singles.length > 0 ? "mt-14 border-t border-border pt-10 sm:mt-20 sm:pt-14" : ""} aria-labelledby="merch-combos">
+                <div className="mb-8">
+                  <h2 id="merch-combos" className="font-display text-[clamp(26px,3.6vw,40px)] font-bold leading-none tracking-tight">
+                    Combos
+                  </h2>
+                  <p className="mt-3 max-w-[52ch] text-sm text-muted-foreground sm:text-base">Sets of our merch, sold together at one price.</p>
+                </div>
+                <ul className={GRID}>
+                  {combos.map((product) => (
+                    <li key={product.id}>
+                      <MerchCard product={product} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
         ) : (
           <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-14 text-center sm:py-20">
             <div className="mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary">

@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.18"
   }
   graphql_public: {
     Tables: {
@@ -48,6 +48,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_override?: boolean
           dine_in_only?: boolean
@@ -77,6 +78,7 @@ export type Database = {
           station: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -111,6 +113,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -153,6 +156,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -191,6 +195,7 @@ export type Database = {
           name: string
           price: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -228,6 +233,7 @@ export type Database = {
           product_id: string
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -279,6 +285,7 @@ export type Database = {
           variant_id: string | null
           variant_label: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -350,6 +357,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email?: string | null
@@ -400,11 +408,13 @@ export type Database = {
           id: string
           image_paths: string[]
           is_active: boolean
+          is_combo: boolean
           name: string
           slug: string
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arrival_note?: string | null
           base_price: number
@@ -414,6 +424,7 @@ export type Database = {
           id?: string
           image_paths?: string[]
           is_active?: boolean
+          is_combo?: boolean
           name: string
           slug: string
           sort_order?: number
@@ -428,6 +439,7 @@ export type Database = {
           id?: string
           image_paths?: string[]
           is_active?: boolean
+          is_combo?: boolean
           name?: string
           slug?: string
           sort_order?: number
@@ -447,6 +459,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -497,7 +510,7 @@ export type Database = {
           gst: number
           hostel_name: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           kitchen_eta: number | null
           order_mode: string
           payment_method: string | null
@@ -513,6 +526,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email?: string | null
@@ -523,7 +537,7 @@ export type Database = {
           gst?: number
           hostel_name: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           kitchen_eta?: number | null
           order_mode?: string
           payment_method?: string | null
@@ -549,7 +563,7 @@ export type Database = {
           gst?: number
           hostel_name?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           kitchen_eta?: number | null
           order_mode?: string
           payment_method?: string | null
@@ -579,6 +593,7 @@ export type Database = {
           total_spent: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -612,6 +627,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_available?: boolean
@@ -635,6 +651,7 @@ export type Database = {
           attempted_at: string
           mobile: string
         }
+        ComputedFields: never
         Insert: {
           attempted_at?: string
           mobile: string
@@ -652,6 +669,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -684,13 +702,17 @@ export type Database = {
           sold: number | null
           variants: Json | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      expire_stale_merch_orders: { Args: never; Returns: number }
+      expire_stale_merch_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_all_users_with_roles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -699,7 +721,7 @@ export type Database = {
         }[]
       }
       get_pending_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -713,7 +735,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_merch_staff: { Args: never; Returns: boolean }
+      is_merch_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       place_merch_order: {
         Args: {
           p_customer_email: string
@@ -753,10 +775,6 @@ export type Database = {
       receive_merch_stock: {
         Args: { p_quantity: number; p_variant_id: string }
         Returns: number
-      }
-      set_addon_availability: {
-        Args: { p_addon_id: string; p_available: boolean }
-        Returns: undefined
       }
       set_merch_arrival: {
         Args: {
