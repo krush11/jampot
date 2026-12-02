@@ -31,6 +31,8 @@ const friendlyAuthMessage = (message: string) => {
   if (m.includes("email not confirmed")) return "Please confirm your email first: open the link we sent you, then log in.";
   if (m.includes("invalid login credentials")) return "Wrong email or password.";
   if (m.includes("already registered") || m.includes("already been registered")) return "An account already exists for this email. Log in instead.";
+  // Supabase's built-in mailer sends only a few emails an hour per project.
+  if (m.includes("email rate limit")) return "We can't send another confirmation email right now. Please try again in an hour.";
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a few minutes and try again.";
   return message;
 };

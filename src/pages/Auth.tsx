@@ -16,6 +16,9 @@ const friendlyAuthError = (message: string, action: "login" | "signup") => {
     return "An account already exists for this email. Use the Login tab instead.";
   }
   if (normalized.includes("password")) return message;
+  if (normalized.includes("email rate limit")) {
+    return "We can't send another confirmation email right now. Please try again in an hour.";
+  }
   if (normalized.includes("rate limit") || normalized.includes("too many")) {
     return "Too many attempts. Please wait a few minutes and try again.";
   }
