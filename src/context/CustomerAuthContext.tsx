@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isExistingAccount } from "@/lib/authReturn";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type Profile = Tables<"profiles">;
@@ -89,6 +90,8 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({
         },
       });
       if (error) return { error: friendlyAuthMessage(error.message), confirmEmail: false };
+
+      if (isExistingAccount(data.user)) return { error: friendlyAuthMessage("already registered"), confirmEmail: false };
 
       // With email confirmation ON there is no session yet: the account exists and
       // the customer has to click the link in their email before they can log in.

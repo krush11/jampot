@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { isExistingAccount } from "@/lib/authReturn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,7 +122,7 @@ const Auth: React.FC = () => {
     }
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: {
@@ -137,6 +138,8 @@ const Auth: React.FC = () => {
         description: friendlyAuthError(error.message, "signup"),
         variant: "destructive",
       });
+    } else if (isExistingAccount(data.user)) {
+      toast({ title: "Sign Up Failed", description: friendlyAuthError("already registered", "signup"), variant: "destructive" });
     } else {
       toast({
         title: "Account created",

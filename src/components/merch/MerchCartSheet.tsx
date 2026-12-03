@@ -342,7 +342,7 @@ const MerchCartSheet: React.FC = () => {
               Keep shopping
             </Button>
             <Button asChild variant="outline" className="rounded-full px-8" onClick={() => handleOpenChange(false)}>
-              <Link to={`/track?code=${confirmation.code}`}>Track this order</Link>
+              <Link to={`/track?order=${confirmation.code}`}>Track this order</Link>
             </Button>
           </div>
         )}

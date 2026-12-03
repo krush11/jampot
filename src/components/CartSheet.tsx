@@ -214,7 +214,7 @@ const CartSheet: React.FC<{ isOpen: boolean; onClose: () => void; orderingOpen?:
                 <Button variant="secondary" onClick={finishOrder} className="min-w-32">Done</Button>
                 {placedCode && (
                   <Button asChild variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                    <Link to={`/track?code=${placedCode}`} onClick={finishOrder}>Track order</Link>
+                    <Link to={`/track?order=${placedCode}`} onClick={finishOrder}>Track order</Link>
                   </Button>
                 )}
               </div>

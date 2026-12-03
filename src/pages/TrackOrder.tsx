@@ -234,7 +234,7 @@ const MerchStatus: React.FC<{ order: TrackedOrder }> = ({ order }) => {
 
 const TrackOrder: React.FC = () => {
   const [params, setParams] = useSearchParams();
-  const [codeInput, setCodeInput] = useState(params.get("code") ?? "");
+  const [codeInput, setCodeInput] = useState(params.get("order") ?? params.get("code") ?? "");
   const [mobileInput, setMobileInput] = useState("");
   const [submitted, setSubmitted] = useState<{ code: string; mobile: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -270,7 +270,8 @@ const TrackOrder: React.FC = () => {
     }
     setFormError(null);
     setSubmitted({ code: parsed.code, mobile: digits });
-    setParams({ code: parsed.code }, { replace: true });
+    // Not "code": Supabase reads ?code= as a login code from an email link.
+    setParams({ order: parsed.code }, { replace: true });
   };
 
   const order = query.data;
