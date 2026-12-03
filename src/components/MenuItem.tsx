@@ -3,6 +3,7 @@ import { MenuItem as MenuItemType } from '@/data/menuData';
 import { useCart } from '@/context/CartContext';
 import VegMark from '@/components/VegMark';
 import CustomiseDialog from '@/components/CustomiseDialog';
+import { itemDiets } from '@/lib/diet';
 import { itemHasVariants, startingPrice } from '@/lib/variants';
 import type { MenuVariant } from '@/data/menuData';
 import {
@@ -72,6 +73,7 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
   };
 
   const hasVariants = itemHasVariants(item);
+  const diets = itemDiets(item);
 
   const addVariant = (variant: MenuVariant) => {
     addItem({ ...item, price: variant.price, name: `${item.name} (${variant.name})` }, { variant });
@@ -87,8 +89,8 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
             : ""
         }`}
       >
-        <div className="flex items-center justify-between">
-          <VegMark veg={item.isVeg} />
+        <div className="flex items-center gap-1.5">
+          {diets.map((diet) => <VegMark key={diet} diet={diet} />)}
         </div>
 
         <div className="flex-1">
@@ -143,8 +145,8 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
         <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
           <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/15 p-6">
             <DialogHeader className="pr-8 text-left">
-              <div className="mb-2">
-                <VegMark veg={item.isVeg} />
+              <div className="mb-2 flex gap-1.5">
+                {diets.map((diet) => <VegMark key={diet} diet={diet} />)}
               </div>
               <DialogTitle className="font-display text-2xl">Choose an option</DialogTitle>
               <DialogDescription>
@@ -161,7 +163,10 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
                   onClick={() => addVariant(variant)}
                   className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-left transition-colors hover:border-primary"
                 >
-                  <span className="block min-w-0 font-display text-lg font-bold">{variant.name}</span>
+                  <span className="flex min-w-0 items-center gap-2.5 font-display text-lg font-bold">
+                    <VegMark diet={variant.diet ?? diets[0]} />
+                    {variant.name}
+                  </span>
                   <span className="text-xl font-bold tnum text-primary">₹{variant.price}</span>
                 </button>
               ))}

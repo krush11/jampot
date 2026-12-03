@@ -149,6 +149,7 @@ export type Database = {
       menu_item_variants: {
         Row: {
           created_at: string
+          diet: string | null
           id: string
           menu_item_id: string
           name: string
@@ -159,6 +160,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          diet?: string | null
           id?: string
           menu_item_id: string
           name: string
@@ -168,6 +170,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          diet?: string | null
           id?: string
           menu_item_id?: string
           name?: string
@@ -189,6 +192,7 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string
+          diet: string
           id: string
           is_available: boolean
           is_veg: boolean
@@ -199,6 +203,7 @@ export type Database = {
         Insert: {
           category?: string | null
           created_at?: string
+          diet: string
           id?: string
           is_available?: boolean
           is_veg?: boolean
@@ -208,6 +213,7 @@ export type Database = {
         Update: {
           category?: string | null
           created_at?: string
+          diet?: string
           id?: string
           is_available?: boolean
           is_veg?: boolean

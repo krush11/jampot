@@ -1,47 +1,53 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fallbackCategories, isCurrentMenu, menuItems } from "@/data/menuData";
+import { fallbackCategories, menuItems } from "@/data/menuData";
+import { filterByDiet, itemDiets } from "@/lib/diet";
 import { menuOfCategory } from "@/lib/menuCategories";
 
-const menuOf = (item: { category: string }) => menuOfCategory(item.category, fallbackCategories);
+const find = (name: string) => menuItems.find((item) => item.name === name)!;
+const options = (name: string) => find(name).variants?.map((variant) => [variant.name, variant.price, variant.diet]);
 
-describe("August 2026 PDF menu", () => {
-  it("contains the complete 97-item menu with unique stable ids", () => {
-    expect(menuItems).toHaveLength(97);
-    expect(new Set(menuItems.map((item) => item.id)).size).toBe(menuItems.length);
-    expect(isCurrentMenu(menuItems)).toBe(true);
+describe("printed menu", () => {
+  it("has all 74 products with unique ids, in known categories", () => {
+    expect(menuItems).toHaveLength(74);
+    expect(new Set(menuItems.map((item) => item.id)).size).toBe(74);
+    const known = new Set(fallbackCategories.map((category) => category.id));
+    expect(menuItems.every((item) => known.has(item.category))).toBe(true);
+    expect(menuItems.filter((item) => menuOfCategory(item.category, fallbackCategories) === "bistro")).toHaveLength(11);
   });
 
-  it("uses only visible menu categories", () => {
-    const categoryIds = new Set(fallbackCategories.map((category) => category.id));
-    expect(menuItems.every((item) => categoryIds.has(item.category))).toBe(true);
+  it("turns the price columns into marked options", () => {
+    expect(options("Chow Mein")).toEqual([["Veg", 140, "veg"], ["Egg", 150, "egg"], ["Chicken", 170, "nonveg"]]);
+    expect(options("Plain Maggi")).toEqual([["Veg", 60, "veg"], ["Chicken", 80, "nonveg"]]);
+    expect(options("Steamed Momos")).toEqual([
+      ["Veg · Small", 70, "veg"], ["Veg · Large", 100, "veg"], ["Chicken · Small", 90, "nonveg"], ["Chicken · Large", 130, "nonveg"],
+    ]);
+    expect(options("Salted Fries")).toEqual([["Small", 70, "veg"], ["Large", 120, "veg"]]);
+    expect(itemDiets(find("Omelette"))).toEqual(["egg"]);
+    expect(find("Cold Drink")).toMatchObject({ priceLabel: "MRP", orderable: false });
   });
 
-  it("keeps Coffee and Desserts as dedicated featured categories", () => {
-    expect(menuItems.filter((item) => item.category === "coffee")).toHaveLength(11);
-    expect(menuItems.filter((item) => item.category === "desserts")).toHaveLength(3);
-    expect(menuItems.find((item) => item.name === "Affogato")?.price).toBe(70);
-    expect(menuItems.find((item) => item.name === "Brownie with Ice Cream")?.price).toBe(100);
+  it("is the same menu as the database script and the seed", () => {
+    for (const file of ["supabase/menu_catalogue.sql", "supabase/seed.sql"]) {
+      const sql = readFileSync(resolve(process.cwd(), file), "utf8");
+      for (const item of menuItems) {
+        expect(sql, `${file}: ${item.name}`).toContain(`('${item.id}', '${item.name}', ${item.price}, '${item.category}', ${item.isVeg}, '${item.diet}', true)`);
+        for (const variant of item.variants ?? []) {
+          expect(sql).toContain(`('${variant.id}', '${item.id}', '${variant.name}', ${variant.price}, '${variant.diet}',`);
+        }
+      }
+    }
   });
+});
 
-  it("keeps the Bistro menu separate from the regular Jampot menu", () => {
-    const bistroItems = menuItems.filter((item) => menuOf(item) === "bistro");
-    const jampotItems = menuItems.filter((item) => menuOf(item) === "jampot");
-
-    expect(bistroItems).toHaveLength(14);
-    expect(jampotItems).toHaveLength(83);
-    expect(new Set(bistroItems.map((item) => item.category))).toEqual(new Set(["coffee", "desserts"]));
-  });
-
-  it("preserves size variants and non-orderable MRP pricing", () => {
-    expect(menuItems.find((item) => item.name === "Salted Fries")).toMatchObject({
-      variants: [
-        { name: "Small", price: 70 },
-        { name: "Large", price: 120 },
-      ],
-    });
-    expect(menuItems.find((item) => item.name === "Cold Drink")).toMatchObject({
-      priceLabel: "MRP",
-      orderable: false,
-    });
+describe("veg filter", () => {
+  it("keeps a mixed dish but only its matching options; egg counts as non-veg", () => {
+    const [veg] = filterByDiet([find("Chow Mein")], "veg");
+    expect(veg.variants?.map((variant) => variant.name)).toEqual(["Veg"]);
+    const [other] = filterByDiet([find("Chow Mein")], "non-veg");
+    expect(other.variants?.map((variant) => variant.name)).toEqual(["Egg", "Chicken"]);
+    expect(filterByDiet([find("Chilli Chicken"), find("Omelette")], "veg")).toEqual([]);
+    expect(filterByDiet([find("Chilli Paneer")], "non-veg")).toEqual([]);
   });
 });

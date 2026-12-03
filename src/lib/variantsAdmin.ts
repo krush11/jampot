@@ -1,3 +1,4 @@
+import type { Diet } from "@/data/menuData";
 import { MAX_VARIANTS } from "@/lib/variants";
 
 /** A row of `menu_item_variants` as the owner console reads it. */
@@ -6,6 +7,8 @@ export interface VariantRow {
   menu_item_id: string;
   name: string;
   price: number;
+  /** Null means the same mark as the item. */
+  diet: string | null;
   sort_order: number;
 }
 
@@ -16,15 +19,18 @@ export interface VariantDraft {
   id?: string;
   name: string;
   price: string;
+  /** Empty means the same mark as the item. */
+  diet: Diet | "";
 }
 
-export const blankVariant = (): VariantDraft => ({ key: crypto.randomUUID(), name: "", price: "" });
+export const blankVariant = (): VariantDraft => ({ key: crypto.randomUUID(), name: "", price: "", diet: "" });
 
 export const variantDraftFromRow = (row: VariantRow): VariantDraft => ({
   key: row.id,
   id: row.id,
   name: row.name,
   price: String(row.price),
+  diet: (row.diet as Diet | null) ?? "",
 });
 
 const normalise = (name: string) => name.trim().toLowerCase();
@@ -53,5 +59,6 @@ export const variantDraftsToRows = (drafts: VariantDraft[], menuItemId: string) 
     menu_item_id: menuItemId,
     name: draft.name.trim(),
     price: Number(draft.price),
+    diet: draft.diet || null,
     sort_order: index + 1,
   }));

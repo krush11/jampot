@@ -2,6 +2,7 @@ import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Diet } from "@/data/menuData";
 import { MAX_VARIANTS } from "@/lib/variants";
 import { blankVariant, type VariantDraft } from "@/lib/variantsAdmin";
 
@@ -28,7 +29,7 @@ const VariantsEditor: React.FC<VariantsEditorProps> = ({ drafts, onChange, onRem
         <div>
           <h3 id="variants-heading" className="text-sm font-semibold">Variants</h3>
           <p className="text-xs text-muted-foreground">
-            Different sizes or options with their own price, such as Regular ₹80 and Family pack ₹150. Customers choose one.
+            Sizes or types with their own price, such as Veg ₹140 and Chicken ₹170. Customers choose one.
           </p>
         </div>
         <Button type="button" size="sm" variant="outline" className="shrink-0 gap-1.5" onClick={() => onChange([...drafts, blankVariant()])} disabled={drafts.length >= MAX_VARIANTS}>
@@ -65,6 +66,17 @@ const VariantsEditor: React.FC<VariantsEditorProps> = ({ drafts, onChange, onRem
             <Button type="button" variant="ghost" size="icon" className="h-9 w-9" onClick={() => remove(draft)} aria-label={`Delete variant ${draft.name || index + 1}`}>
               <Trash2 className="h-4 w-4" />
             </Button>
+            <select
+              aria-label={`Variant ${index + 1} veg, egg or non-veg`}
+              value={draft.diet}
+              onChange={(event) => update(draft.key, { diet: event.target.value as Diet | "" })}
+              className="col-span-3 h-9 rounded-md border border-input bg-background px-2 text-xs"
+            >
+              <option value="">Same mark as the item</option>
+              <option value="veg">Veg</option>
+              <option value="egg">Egg</option>
+              <option value="nonveg">Non-veg</option>
+            </select>
           </li>
         ))}
       </ul>

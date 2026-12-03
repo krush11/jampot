@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { MenuAddon, MenuItem, MenuVariant } from "@/data/menuData";
 import { addonsTotal, pickAddons } from "@/lib/addons";
+import { itemDiets } from "@/lib/diet";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,6 +19,7 @@ interface CustomiseDialogProps {
 const CustomiseForm: React.FC<Omit<CustomiseDialogProps, "open">> = ({ item, onOpenChange, onAdd }) => {
   const offered = item.addons ?? [];
   const variants = item.variants ?? [];
+  const diets = itemDiets(item);
 
   const [variantId, setVariantId] = useState<string | null>(variants[0]?.id ?? null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -46,8 +48,8 @@ const CustomiseForm: React.FC<Omit<CustomiseDialogProps, "open">> = ({ item, onO
   return (
     <>
       <DialogHeader className="pr-8 text-left">
-        <div className="mb-2">
-          <VegMark veg={item.isVeg} />
+        <div className="mb-2 flex gap-1.5">
+          {diets.map((diet) => <VegMark key={diet} diet={diet} />)}
         </div>
         <DialogTitle className="font-display text-2xl">{item.name}</DialogTitle>
         <DialogDescription>{variants.length > 0 ? "Choose an option and any extras." : "Make it yours with any extras."}</DialogDescription>
@@ -66,7 +68,10 @@ const CustomiseForm: React.FC<Omit<CustomiseDialogProps, "open">> = ({ item, onO
                 >
                   <span className="flex items-center gap-3">
                     <RadioGroupItem id={`variant-${option.id}`} value={option.id} />
-                    <span className="font-medium">{option.name}</span>
+                    <span className="flex items-center gap-2 font-medium">
+                      <VegMark diet={option.diet ?? diets[0]} />
+                      {option.name}
+                    </span>
                   </span>
                   <span className="font-semibold tnum">₹{option.price}</span>
                 </label>
@@ -91,7 +96,7 @@ const CustomiseForm: React.FC<Omit<CustomiseDialogProps, "open">> = ({ item, onO
                     <Checkbox id={`addon-${addon.id}`} checked={selected.has(addon.id)} onCheckedChange={(checked) => toggle(addon.id, checked === true)} />
                     <span className="flex items-center gap-2 font-medium">
                       {addon.name}
-                      <VegMark veg={addon.isVeg} />
+                      <VegMark diet={addon.isVeg ? "veg" : "nonveg"} />
                     </span>
                   </span>
                   <span className="text-sm font-semibold tnum">{addon.price > 0 ? `+₹${addon.price}` : "Free"}</span>

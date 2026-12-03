@@ -152,7 +152,7 @@ describe("only admins change the menu and the merch catalogue", () => {
 
 describe("seed data", () => {
   it("loads the menu and merch catalogue in foreign-key order and nothing personal", () => {
-    const order = ["menu_categories", "menu_items", "menu_item_variants", "menu_item_addons", "stock_status", "delivery_settings", "merch_products", "merch_variants"]
+    const order = ["menu_categories", "menu_items", "menu_item_variants", "menu_item_addons", "delivery_settings", "merch_products", "merch_variants"]
       .map((table) => seed.indexOf(`insert into public.${table} `));
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

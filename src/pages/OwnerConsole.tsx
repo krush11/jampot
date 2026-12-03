@@ -32,8 +32,7 @@ import type { Json, Tables } from "@/integrations/supabase/types";
 import {
   fallbackCategories,
   type MenuCategory,
-  isCurrentMenu,
-  menuItems as localMenuItems,
+  type Diet,
 } from "@/data/menuData";
 import { STATION_LABEL, isReleasedToKitchen, type Station } from "@/lib/kitchen";
 import { categoriesForMenu, categoryFromRow, menuOfCategory, resolveCategoryId, sortCategories, stationFor } from "@/lib/menuCategories";
@@ -58,6 +57,8 @@ import { validateVariantDrafts, variantDraftFromRow, variantDraftsToRows, type V
 import { copyDrafts, draftFromRow, draftsToRows, validateAddonDrafts, type AddonDraft, type AddonRow } from "@/lib/addonsAdmin";
 import { useMerchData } from "@/pages/owner/merch/useMerchData";
 import { foodCode } from "@/lib/orderCode";
+import { itemDiets, toDiet } from "@/lib/diet";
+import VegMark from "@/components/VegMark";
 
 type OwnerRole = "admin" | "staff";
 type OwnerTab = "live" | "jampot" | "bistro" | "merch" | "merchOrders" | "payments" | "analytics" | "team" | "settings";
@@ -71,6 +72,7 @@ interface OwnerMenuItem {
   /** Null (or an unknown id) means the item is listed under Others. */
   category: string | null;
   is_veg: boolean;
+  diet: string;
   is_available: boolean;
   created_at?: string;
 }
@@ -103,7 +105,7 @@ interface MenuDraft {
   name: string;
   category: string;
   price: string;
-  isVeg: boolean;
+  diet: Diet;
   isAvailable: boolean;
 }
 
@@ -111,7 +113,7 @@ const emptyDraft: MenuDraft = {
   name: "",
   category: "",
   price: "",
-  isVeg: true,
+  diet: "veg",
   isAvailable: true,
 };
 
@@ -196,14 +198,6 @@ const parseOrderLines = (value: Json): OrderLine[] => {
   });
 };
 
-const localMenuRows = (): OwnerMenuItem[] => localMenuItems.map((item) => ({
-  id: item.id,
-  name: item.name,
-  price: item.price,
-  category: item.category,
-  is_veg: item.isVeg,
-  is_available: item.orderable !== false,
-}));
 
 const money = (amount: number | string | null | undefined) => `₹${Number(amount || 0).toFixed(0)}`;
 
@@ -306,9 +300,8 @@ const OwnerConsole: React.FC = () => {
     const { data, error } = await supabase.from("menu_items").select("*").order("category").order("name");
     if (error) throw error;
     const rows = (data || []) as OwnerMenuItem[];
-    const current = isCurrentMenu(rows);
-    setMenuDbReady(current);
-    setMenuItems(current ? rows : localMenuRows());
+    setMenuDbReady(true);
+    setMenuItems(rows);
   }, []);
 
   const loadAddons = useCallback(async () => {
@@ -529,7 +522,7 @@ const OwnerConsole: React.FC = () => {
       name: item.name,
       category: item.category && menuCategoryList.some((category) => category.id === item.category) ? item.category : "",
       price: item.price ? String(item.price) : "",
-      isVeg: item.is_veg,
+      diet: toDiet(item.diet, item.is_veg),
       isAvailable: item.is_available,
     });
     setAddonDrafts((addonsByItem.get(item.id) ?? []).map(draftFromRow));
@@ -568,7 +561,8 @@ const OwnerConsole: React.FC = () => {
       category: draft.category || null,
       // With variants the chosen variant sets the price, so the item's own price is unused.
       price: hasVariants ? 0 : price,
-      is_veg: draft.isVeg,
+      is_veg: draft.diet === "veg",
+      diet: draft.diet,
       is_available: draft.isAvailable,
     };
     let itemId = draft.id;
@@ -667,6 +661,12 @@ const OwnerConsole: React.FC = () => {
     const menuCategories = categoriesForMenu(menuCategoryList, menu, inMenu.map(categoryOf));
     const position = new Map(menuCategories.map((category, index) => [category.id, index]));
     const categoryName = (item: OwnerMenuItem) => menuCategories.find((category) => category.id === categoryOf(item))?.name ?? "Others";
+    const marksOf = (item: OwnerMenuItem) =>
+      itemDiets({
+        isVeg: item.is_veg,
+        diet: toDiet(item.diet, item.is_veg),
+        variants: (variantsByItem.get(item.id) ?? []).map((row) => ({ ...row, diet: row.diet ? toDiet(row.diet, true) : undefined })),
+      });
     const isInStock = (item: OwnerMenuItem) => stock[item.id] !== false;
     const outCount = inMenu.filter((item) => !isInStock(item)).length;
     const filtered = inMenu.filter((item) => {
@@ -761,7 +761,7 @@ const OwnerConsole: React.FC = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className={`h-3 w-3 shrink-0 rounded-sm border-2 ${item.is_veg ? "border-emerald-600" : "border-red-600"}`} />
+                          {marksOf(item).map((diet) => <VegMark key={diet} diet={diet} size={13} />)}
                           <h3 className={`truncate font-semibold ${available ? "" : "text-muted-foreground line-through"}`}>{item.name}</h3>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
@@ -1017,7 +1017,7 @@ const OwnerConsole: React.FC = () => {
               </select>
             </div>
             {variantDrafts.length === 0 && <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
-            <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label>Vegetarian</Label><Switch checked={draft.isVeg} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isVeg: checked }))} /></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
+            <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label htmlFor="item-diet">Mark</Label><select id="item-diet" value={draft.diet} onChange={(event) => setDraft((current) => ({ ...current, diet: event.target.value as Diet }))} className="h-9 rounded-md border border-input bg-background px-2 text-sm"><option value="veg">Veg</option><option value="egg">Egg</option><option value="nonveg">Non-veg</option></select></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
             <VariantsEditor
               drafts={variantDrafts}
               onChange={setVariantDrafts}

@@ -15,6 +15,8 @@ The owner console contains Live Orders, Jampot Menu, Bistro Menu, Merch, Merch O
 
 **Categories.** Categories live in the database, not in code. To add, rename, reorder or delete one, open the owner console → Food → Jampot Menu or Bistro Menu → **Manage categories** (admins only). Each category has a name, an emoji and its menu (Jampot or Bistro). Deleting a category never deletes items: they move to **Others**, which is shown last on the Jampot menu (customer side and owner side) whenever it has items. To move an item to another category or menu, pick the category in the item editor.
 
+**Menu.** The food and bistro menu comes from the printed menu: one product per printed row, with its price columns as options. Items and options carry a veg, egg or non-veg mark (`diet`), and the veg filter shows a mixed dish with only its matching options (egg counts as non-veg). `supabase/menu_catalogue.sql` deletes the whole food menu and loads it again, so only run it to start over.
+
 **Variants.** Instead of a fixed Small/Large pair, owners define any number of variants per item (up to 8, each with a name and price) in the item editor. Customers choose one; the server prices the line from the variant. Add-ons then apply on top.
 
 **Add-ons.** Extras like Egg or Extra cheese are optional add-ons attached to a menu item, not separate dishes. Customers tick them in a Customise dialog (together with the size), and each combination is its own cart line. Admins add, price, copy, switch on or off, and delete add-ons in the item editor of the Jampot and Bistro Menu tabs. The kitchen ticket lists the ticked add-ons under the dish.

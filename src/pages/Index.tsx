@@ -17,7 +17,6 @@ import Footer from "@/components/Footer";
 import {
   fallbackCategories,
   menuItems,
-  isCurrentMenu,
   MenuCategory,
   MenuItem,
   MenuAddon,
@@ -25,6 +24,7 @@ import {
   MenuExperience,
 } from "@/data/menuData";
 
+import { filterByDiet, toDiet } from "@/lib/diet";
 import { fuzzyMatch } from "@/lib/fuzzySearch";
 import { categoriesForMenu, categoryFromRow, menuOfCategory, resolveCategoryId, stationFor } from "@/lib/menuCategories";
 import { isWithinDeliveryWindow } from "@/lib/deliveryWindow";
@@ -126,7 +126,8 @@ const IndexContent: React.FC = () => {
     const fetchMenu = async () => {
       try {
         const [{ data, error }, addonResult, variantResult, categoryResult] = await Promise.all([
-          supabase.from("menu_items").select("*").eq("is_available", true),
+          // Ids of the printed menu run in its order; items added later come after it.
+          supabase.from("menu_items").select("*").eq("is_available", true).order("id"),
           supabase
             .from("menu_item_addons")
             .select("id, menu_item_id, name, price, is_veg")
@@ -134,7 +135,7 @@ const IndexContent: React.FC = () => {
             .order("name"),
           supabase
             .from("menu_item_variants")
-            .select("id, menu_item_id, name, price")
+            .select("id, menu_item_id, name, price, diet")
             .order("sort_order")
             .order("name"),
           supabase.from("menu_categories").select("id, name, icon, menu, station, sort_order"),
@@ -156,7 +157,7 @@ const IndexContent: React.FC = () => {
         const variantsByItem = new Map<string, MenuVariant[]>();
         (variantResult.data ?? []).forEach((variant) => {
           const list = variantsByItem.get(variant.menu_item_id) ?? [];
-          list.push({ id: variant.id, name: variant.name, price: Number(variant.price) });
+          list.push({ id: variant.id, name: variant.name, price: Number(variant.price), diet: variant.diet ? toDiet(variant.diet, true) : undefined });
           variantsByItem.set(variant.menu_item_id, list);
         });
 
@@ -166,11 +167,10 @@ const IndexContent: React.FC = () => {
           categoryResult.data && categoryResult.data.length > 0 ? categoryResult.data.map(categoryFromRow) : fallbackCategories;
         setMenuCategories(loadedCategories);
 
-        // Map database naming to the local menu shape. Until the matching
-        // database migration is deployed, use the checked-in PDF menu so the
-        // new menu can be reviewed locally without mutating production data.
+        // Map database naming to the local menu shape. The checked-in item only adds
+        // what the database doesn't hold (the coffee descriptions).
         const mappedItems: MenuItem[] = (data || []).map(item => ({
-          ...menuItems.find((localItem) => localItem.id === item.id),
+          description: menuItems.find((localItem) => localItem.id === item.id)?.description,
           id: item.id,
           name: item.name,
           price: item.price,
@@ -178,12 +178,15 @@ const IndexContent: React.FC = () => {
           category: resolveCategoryId(item.category, loadedCategories),
           station: stationFor(item.category, loadedCategories),
           isVeg: item.is_veg,
+          diet: toDiet(item.diet, item.is_veg),
+          // No price of its own and no options: sold at the printed price, at the counter.
+          ...(Number(item.price) <= 0 && !variantsByItem.has(item.id) ? { priceLabel: "MRP", orderable: false } : {}),
           variants: variantsByItem.get(item.id),
           addons: addonsByItem.get(item.id),
         }));
 
         setDbMenuItems(
-          isCurrentMenu(mappedItems)
+          mappedItems.length > 0
             ? mappedItems
             : menuItems.map((item) => ({ ...item, station: stationFor(item.category, fallbackCategories) })),
         );
@@ -306,11 +309,7 @@ const IndexContent: React.FC = () => {
     setTimeout(() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" }), 50);
   };
 
-  const applyVegFilter = useCallback((items: MenuItem[]) => {
-    if (vegFilter === "all") return items;
-    if (vegFilter === "veg") return items.filter((item) => item.isVeg);
-    return items.filter((item) => !item.isVeg);
-  }, [vegFilter]);
+  const applyVegFilter = useCallback((items: MenuItem[]) => filterByDiet(items, vegFilter), [vegFilter]);
 
   const cachedCategoryItems = useMemo(() => {
     const cache: { [key: string]: MenuItem[] } = {};
