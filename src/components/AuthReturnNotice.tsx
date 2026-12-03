@@ -3,8 +3,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { readAuthReturn } from "@/lib/authReturn";
 
-// Read once at load, before Supabase cleans the address up.
-let pending = readAuthReturn(window.location.href);
+// Read once at load, before Supabase cleans the address up. The reset page handles its own links.
+let pending = window.location.pathname === "/reset-password" ? null : readAuthReturn(window.location.href);
 
 /** Tells people what happened after they open a link from one of our account emails. */
 const AuthReturnNotice = () => {

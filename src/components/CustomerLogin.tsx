@@ -108,6 +108,10 @@ const CustomerLogin: React.FC<{
             <div className="space-y-1.5">
               <Label htmlFor="login-pw" className="text-xs">Password</Label>
               {pwField("login-pw")}
+              {/* A new tab, so a cart in progress isn't lost. */}
+              <a href="/reset-password" target="_blank" rel="noopener" className="inline-block py-1 text-xs font-medium text-primary underline-offset-2 hover:underline">
+                Forgot password?
+              </a>
             </div>
             <Button type="submit" disabled={busy} className="w-full gap-2">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}

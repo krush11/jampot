@@ -26,7 +26,8 @@ In Supabase Authentication settings:
 
 - Keep email verification enabled for production.
 - Set the Site URL to `https://YOUR_DOMAIN`.
-- Add `https://YOUR_DOMAIN/auth` to allowed redirect URLs.
+- Add `https://YOUR_DOMAIN/**` to allowed redirect URLs (email links return to `/`, `/auth` and `/reset-password`).
+- Connect custom SMTP: the built-in sender allows only a few confirmation and reset emails an hour.
 - Use the platform's strongest available password and rate-limit settings.
 - Never expose or place the service-role key in Vite environment variables.
 

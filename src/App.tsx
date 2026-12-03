@@ -15,6 +15,7 @@ const OwnerConsole = lazy(() => import("./pages/OwnerConsole"));
 const MerchLayout = lazy(() => import("./pages/MerchLayout"));
 const Merch = lazy(() => import("./pages/Merch"));
 const MerchProduct = lazy(() => import("./pages/MerchProduct"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -23,6 +24,8 @@ const queryClient = new QueryClient();
 
 const shouldShowIntro = () => {
   if (typeof window === "undefined") return false;
+  // Someone resetting a password came here to do exactly that.
+  if (window.location.pathname === "/reset-password") return false;
   try {
     if (sessionStorage.getItem("jampot_intro_seen_v1")) return false;
   } catch {
@@ -55,6 +58,7 @@ const App = () => {
           </Route>
           <Route path="/track" element={<TrackOrder />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* /owner/<food|merch|general>/<tab>; /owner alone opens Food → Live Orders. */}
           <Route path="/owner" element={<OwnerConsole />} />
           <Route path="/owner/:section" element={<OwnerConsole />} />

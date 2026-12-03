@@ -244,6 +244,9 @@ const Auth: React.FC = () => {
                       <LogIn className="w-4 h-4 mr-2" />
                       {loading ? "Logging in..." : "Login"}
                     </Button>
+                    <div className="text-center">
+                      <Button type="button" variant="link" onClick={() => navigate("/reset-password")}>Forgot password?</Button>
+                    </div>
                   </form>
                 </TabsContent>
                 <TabsContent value="signup">
