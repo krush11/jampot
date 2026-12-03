@@ -1,0 +1,1391 @@
+{
+ "addons": [
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "e97ad57e-a3e3-40ee-bbb6-cd206983ef44",
+   "is_available": true,
+   "is_veg": false,
+   "menu_item_id": "00000000-0000-4000-8000-000000000022",
+   "name": "Egg",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:46:29.983568+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "7b67062d-8dd1-4a76-8bce-b7caf9adee8f",
+   "is_available": true,
+   "is_veg": false,
+   "menu_item_id": "00000000-0000-4000-8000-000000000024",
+   "name": "Egg",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "3b1e3baa-fe38-4799-93dd-cbe7f28144a2",
+   "is_available": true,
+   "is_veg": false,
+   "menu_item_id": "00000000-0000-4000-8000-000000000025",
+   "name": "Egg",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "f32bfe3e-5d43-4188-8a42-efa766866b65",
+   "is_available": true,
+   "is_veg": false,
+   "menu_item_id": "00000000-0000-4000-8000-000000000027",
+   "name": "Egg",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "b3db746e-9780-4a5e-8d93-1b2f0d277130",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000034",
+   "name": "Extra 2 toasted bread",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "10f905d5-1a2d-490e-9491-e7abedb8f868",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000036",
+   "name": "Extra 2 toasted bread",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "d9c849bd-47b8-4e6d-b1ca-20981b890c70",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000037",
+   "name": "Extra 2 toasted bread",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "d7a49188-4b29-452f-b655-700c15cb0081",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000039",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "f24c9d76-37e2-4509-8da1-73a656f4fb0b",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000041",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "20ae3c7b-9ab5-465e-8c03-b6b4b1442bd8",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000042",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "ae08cfbc-eb95-4a80-ae16-c6b8d229783d",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000043",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "d0629b4c-65c5-4696-993b-e0452967d2ab",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000044",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "c0ef1fe3-04ab-4a53-94ca-17dc640a0b04",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000045",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "fdbc11ab-8642-4859-ae61-1b6424a4adb2",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000047",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "4e82e2db-ae96-4702-811b-b3697ac433dd",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000048",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "9b132532-4df0-4b51-83f7-027f4dc4dd11",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000049",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "563c9f9b-4c9f-4f4c-891e-c20bca4afa95",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000050",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "8dc2067a-b075-4431-8060-fe20a64e2ad1",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000051",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "06261d53-358e-4fb6-ba23-83cc56f337fd",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000052",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "6a270751-a1aa-4816-8d2a-2c42c2743488",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000053",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-22T18:34:42.591971+00:00"
+  },
+  {
+   "created_at": "2026-10-22T18:34:42.591971+00:00",
+   "id": "c34cc49f-c973-4670-8cf2-2bcceefdb856",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000054",
+   "name": "Extra cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:23:54.399687+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:41:04.346363+00:00",
+   "id": "44a58d00-5533-48a0-9373-ad5fd98720a6",
+   "is_available": true,
+   "is_veg": true,
+   "menu_item_id": "00000000-0000-4000-8000-000000000073",
+   "name": "Extra Cheese",
+   "price": 20,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:41:15.506048+00:00"
+  }
+ ],
+ "categories": [
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "☕",
+   "id": "coffee",
+   "menu": "bistro",
+   "name": "Coffee Bar",
+   "sort_order": 1,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍰",
+   "id": "desserts",
+   "menu": "bistro",
+   "name": "Desserts",
+   "sort_order": 2,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍟",
+   "id": "fries-munchies",
+   "menu": "jampot",
+   "name": "Fries & Munchies",
+   "sort_order": 1,
+   "station": "B",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍜",
+   "id": "maggi-starters",
+   "menu": "jampot",
+   "name": "Maggi & Starters",
+   "sort_order": 2,
+   "station": "B",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🥚",
+   "id": "eggs",
+   "menu": "jampot",
+   "name": "Eggs",
+   "sort_order": 3,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🥪",
+   "id": "grill",
+   "menu": "jampot",
+   "name": "From the Grill",
+   "sort_order": 4,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍝",
+   "id": "pasta",
+   "menu": "jampot",
+   "name": "Pasta",
+   "sort_order": 5,
+   "station": "B",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🥡",
+   "id": "chinese",
+   "menu": "jampot",
+   "name": "Chinese",
+   "sort_order": 6,
+   "station": "B",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🥟",
+   "id": "momos",
+   "menu": "jampot",
+   "name": "Momos",
+   "sort_order": 7,
+   "station": "B",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🫖",
+   "id": "hot-beverages",
+   "menu": "jampot",
+   "name": "Hot Beverages",
+   "sort_order": 8,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🧊",
+   "id": "cold-beverages",
+   "menu": "jampot",
+   "name": "Cold Beverages",
+   "sort_order": 9,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍹",
+   "id": "mojitos",
+   "menu": "jampot",
+   "name": "Mojitos",
+   "sort_order": 10,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:58:07.974277+00:00",
+   "icon": "🍔",
+   "id": "burgers",
+   "menu": "jampot",
+   "name": "Burgers",
+   "sort_order": 11,
+   "station": "A",
+   "updated_at": "2026-10-23T14:58:07.974277+00:00"
+  }
+ ],
+ "items": [
+  {
+   "category": "burgers",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000099",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Burger",
+   "price": 150
+  },
+  {
+   "category": "burgers",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000101",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Cheese Burger",
+   "price": 170
+  },
+  {
+   "category": "burgers",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000098",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Burger",
+   "price": 120
+  },
+  {
+   "category": "burgers",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000100",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Cheese Burger",
+   "price": 140
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000058",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Chow Mein",
+   "price": 170
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000067",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Fried Rice",
+   "price": 170
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000061",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Garlic Chow Mein",
+   "price": 180
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000070",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Garlic Fried Rice",
+   "price": 180
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000064",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Schezwan Chow Mein",
+   "price": 180
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000073",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Schezwan Fried Rice",
+   "price": 180
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000057",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Chow Mein",
+   "price": 150
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000066",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Fried Rice",
+   "price": 150
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000060",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Garlic Chow Mein",
+   "price": 160
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000069",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Garlic Fried Rice",
+   "price": 160
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000063",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Schezwan Chow Mein",
+   "price": 160
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000072",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Schezwan Fried Rice",
+   "price": 160
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000056",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Chow Mein",
+   "price": 140
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000065",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Fried Rice",
+   "price": 140
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000059",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Garlic Chow Mein",
+   "price": 150
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000068",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Garlic Fried Rice",
+   "price": 150
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000062",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Schezwan Chow Mein",
+   "price": 150
+  },
+  {
+   "category": "chinese",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000071",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Schezwan Fried Rice",
+   "price": 150
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000007",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Affogato",
+   "price": 70
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000011",
+   "is_available": true,
+   "is_veg": true,
+   "name": "All Nighter Coffee",
+   "price": 90
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000002",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Americano",
+   "price": 30
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000005",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Café Latte",
+   "price": 50
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000004",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cappuccino",
+   "price": 50
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000010",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cold Coffee",
+   "price": 70
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000001",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Espresso",
+   "price": 30
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000009",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Hot Coffee",
+   "price": 30
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000006",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Iced Americano",
+   "price": 60
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000008",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Iced Latte",
+   "price": 80
+  },
+  {
+   "category": "coffee",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000003",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Regular Coffee",
+   "price": 40
+  },
+  {
+   "category": "cold-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000088",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cold Bournvita",
+   "price": 50
+  },
+  {
+   "category": "cold-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000089",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Oreo Shake",
+   "price": 80
+  },
+  {
+   "category": "desserts",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000012",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Brownie",
+   "price": 70
+  },
+  {
+   "category": "desserts",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000013",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Brownie with Ice Cream",
+   "price": 100
+  },
+  {
+   "category": "desserts",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000014",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Choco Lava Cake",
+   "price": 80
+  },
+  {
+   "category": "eggs",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000033",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Boiled Eggs",
+   "price": 35
+  },
+  {
+   "category": "eggs",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000035",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Bread Omelette",
+   "price": 80
+  },
+  {
+   "category": "eggs",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000036",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Bhurji",
+   "price": 60
+  },
+  {
+   "category": "eggs",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000037",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Bhurji + Toast",
+   "price": 80
+  },
+  {
+   "category": "eggs",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000034",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Omelette",
+   "price": 60
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000017",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cheesey Fries",
+   "price": 150
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000018",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cheesey Peri Peri Fries",
+   "price": 160
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000021",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Crispy Corn",
+   "price": 120
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000019",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Honey Chilli Fries",
+   "price": 150
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000020",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Masala Peanuts",
+   "price": 80
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000016",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Peri Peri Fries",
+   "price": 0
+  },
+  {
+   "category": "fries-munchies",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000015",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Salted Fries",
+   "price": 0
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000042",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Cheese Grill Sandwich",
+   "price": 100
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000040",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Grill Sandwich",
+   "price": 80
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000044",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Egg Sandwich",
+   "price": 70
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000043",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Paneer Grill Sandwich",
+   "price": 100
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000045",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Stuffed Garlic Bread",
+   "price": 120
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000041",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Cheese Grill Sandwich",
+   "price": 80
+  },
+  {
+   "category": "grill",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000039",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Grill Sandwich",
+   "price": 60
+  },
+  {
+   "category": "hot-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000085",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Bournvita",
+   "price": 40
+  },
+  {
+   "category": "hot-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000084",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Ginger Tea",
+   "price": 25
+  },
+  {
+   "category": "hot-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000086",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Haldi Doodh",
+   "price": 40
+  },
+  {
+   "category": "hot-beverages",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000087",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Hot Chocolate",
+   "price": 80
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000025",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cheese Maggi",
+   "price": 80
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000026",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Cheese Maggi with Egg",
+   "price": 100
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000032",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chilli Chicken",
+   "price": 220
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000027",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Chilli Oil Maggi",
+   "price": 80
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000028",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chilli Oil Maggi with Egg",
+   "price": 100
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000031",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Chilli Paneer",
+   "price": 180
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000022",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Plain Maggi",
+   "price": 60
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000023",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Plain Maggi with Egg",
+   "price": 80
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000024",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Vegetable Maggi",
+   "price": 80
+  },
+  {
+   "category": "maggi-starters",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000030",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Wai Wai Bhel",
+   "price": 80
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000093",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Blue Lagoon",
+   "price": 70
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000097",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Cold Drink",
+   "price": 0
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000094",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Green Apple",
+   "price": 70
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000096",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Masala Coke",
+   "price": 40
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000090",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Nimbu Pani",
+   "price": 30
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000091",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Nimbu Soda",
+   "price": 50
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000095",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Peach Iced Tea",
+   "price": 70
+  },
+  {
+   "category": "mojitos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000092",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Virgin Mojito",
+   "price": 70
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000081",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Chilli Pan Fried Momos",
+   "price": 130
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000077",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Fried Momos",
+   "price": 0
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000083",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken HRSC Special Momos",
+   "price": 130
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000079",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Kurkure Momos",
+   "price": 130
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000075",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Steamed Momos",
+   "price": 0
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000080",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Chilli Pan Fried Momos",
+   "price": 110
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000076",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Fried Momos",
+   "price": 0
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000082",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg HRSC Special Momos",
+   "price": 110
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000078",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Kurkure Momos",
+   "price": 110
+  },
+  {
+   "category": "momos",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000074",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Steamed Momos",
+   "price": 0
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000054",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Pesto Pasta",
+   "price": 210
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000052",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Pink Sauce Pasta",
+   "price": 180
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000048",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken Red Sauce Pasta",
+   "price": 180
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000050",
+   "is_available": true,
+   "is_veg": false,
+   "name": "Chicken White Sauce Pasta",
+   "price": 180
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000053",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Pesto Pasta",
+   "price": 180
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000051",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Pink Sauce Pasta",
+   "price": 150
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000047",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg Red Sauce Pasta",
+   "price": 150
+  },
+  {
+   "category": "pasta",
+   "created_at": "2026-10-22T14:04:20.315323+00:00",
+   "id": "00000000-0000-4000-8000-000000000049",
+   "is_available": true,
+   "is_veg": true,
+   "name": "Veg White Sauce Pasta",
+   "price": 150
+  }
+ ],
+ "open_orders": 0,
+ "orders": 0,
+ "stock": [
+  {
+   "id": "96f1593b-5448-4cee-9b17-cf8a68b88faf",
+   "is_available": true,
+   "item_id": "00000000-0000-4000-8000-000000000011",
+   "item_name": "All Nighter Coffee",
+   "updated_at": "2026-10-23T15:06:12.044975+00:00",
+   "updated_by": null
+  },
+  {
+   "id": "3bafe7db-7ee1-48f3-8484-90973aaf1179",
+   "is_available": true,
+   "item_id": "00000000-0000-4000-8000-000000000033",
+   "item_name": "Boiled Eggs",
+   "updated_at": "2026-10-22T16:44:12.525966+00:00",
+   "updated_by": null
+  },
+  {
+   "id": "87a77b4c-3422-4cb9-b687-424fb5d8f604",
+   "is_available": true,
+   "item_id": "00000000-0000-4000-8000-000000000101",
+   "item_name": "Chicken Cheese Burger",
+   "updated_at": "2026-10-23T14:41:23.355496+00:00",
+   "updated_by": null
+  }
+ ],
+ "variants": [
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "0586c039-c9b5-47d3-be82-bcf1bf682425",
+   "menu_item_id": "00000000-0000-4000-8000-000000000015",
+   "name": "Small",
+   "price": 70,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "f5308cec-e1eb-44d3-ae8f-de64d5c2cba8",
+   "menu_item_id": "00000000-0000-4000-8000-000000000015",
+   "name": "Large",
+   "price": 120,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "738afd42-bbe2-4f6d-8897-8cf546f87a32",
+   "menu_item_id": "00000000-0000-4000-8000-000000000016",
+   "name": "Small",
+   "price": 90,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "0b18a167-179e-40bf-87ee-8acb151cd177",
+   "menu_item_id": "00000000-0000-4000-8000-000000000016",
+   "name": "Large",
+   "price": 140,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "92e2829d-2441-4a0a-8789-76aea53d209f",
+   "menu_item_id": "00000000-0000-4000-8000-000000000074",
+   "name": "Small",
+   "price": 70,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "20daac25-a317-4b2c-a2ec-1e991ee373ae",
+   "menu_item_id": "00000000-0000-4000-8000-000000000074",
+   "name": "Large",
+   "price": 100,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "ae3181bf-ba62-4c32-854c-375e177dabd5",
+   "menu_item_id": "00000000-0000-4000-8000-000000000075",
+   "name": "Small",
+   "price": 90,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "86160114-aff0-47e8-a276-2ed2457b34ca",
+   "menu_item_id": "00000000-0000-4000-8000-000000000075",
+   "name": "Large",
+   "price": 130,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "634d7e57-c66f-4356-a500-f1ccc57b5414",
+   "menu_item_id": "00000000-0000-4000-8000-000000000076",
+   "name": "Small",
+   "price": 90,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "7b956b73-c396-4d8b-8fae-c4ea93fb26e7",
+   "menu_item_id": "00000000-0000-4000-8000-000000000076",
+   "name": "Large",
+   "price": 120,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "dd4624c0-806d-403d-893a-34a85fa6aa96",
+   "menu_item_id": "00000000-0000-4000-8000-000000000077",
+   "name": "Small",
+   "price": 110,
+   "sort_order": 1,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  },
+  {
+   "created_at": "2026-10-23T14:25:32.670698+00:00",
+   "id": "426645a7-8e23-4651-8290-cfd41fd76f01",
+   "menu_item_id": "00000000-0000-4000-8000-000000000077",
+   "name": "Large",
+   "price": 150,
+   "sort_order": 2,
+   "updated_at": "2026-10-23T14:25:32.670698+00:00"
+  }
+ ]
+}
