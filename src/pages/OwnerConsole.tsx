@@ -73,6 +73,7 @@ interface OwnerMenuItem {
   category: string | null;
   is_veg: boolean;
   diet: string;
+  is_recommended: boolean;
   is_available: boolean;
   created_at?: string;
 }
@@ -106,6 +107,7 @@ interface MenuDraft {
   category: string;
   price: string;
   diet: Diet;
+  recommended: boolean;
   isAvailable: boolean;
 }
 
@@ -114,6 +116,7 @@ const emptyDraft: MenuDraft = {
   category: "",
   price: "",
   diet: "veg",
+  recommended: false,
   isAvailable: true,
 };
 
@@ -523,6 +526,7 @@ const OwnerConsole: React.FC = () => {
       category: item.category && menuCategoryList.some((category) => category.id === item.category) ? item.category : "",
       price: item.price ? String(item.price) : "",
       diet: toDiet(item.diet, item.is_veg),
+      recommended: item.is_recommended,
       isAvailable: item.is_available,
     });
     setAddonDrafts((addonsByItem.get(item.id) ?? []).map(draftFromRow));
@@ -563,6 +567,7 @@ const OwnerConsole: React.FC = () => {
       price: hasVariants ? 0 : price,
       is_veg: draft.diet === "veg",
       diet: draft.diet,
+      is_recommended: draft.recommended,
       is_available: draft.isAvailable,
     };
     let itemId = draft.id;
@@ -766,6 +771,7 @@ const OwnerConsole: React.FC = () => {
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
                           {categoryName(item)}
+                          {item.is_recommended ? " · Certified banger" : ""}
                           {itemAddons.length ? ` · ${itemAddons.length} ${itemAddons.length === 1 ? "add-on" : "add-ons"}` : ""}
                         </p>
                       </div>
@@ -1018,6 +1024,7 @@ const OwnerConsole: React.FC = () => {
             </div>
             {variantDrafts.length === 0 && <div><Label>Price</Label><Input type="number" min="1" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} /></div>}
             <div className="grid grid-cols-2 gap-3"><div className="flex items-center justify-between rounded-xl border p-3"><Label htmlFor="item-diet">Mark</Label><select id="item-diet" value={draft.diet} onChange={(event) => setDraft((current) => ({ ...current, diet: event.target.value as Diet }))} className="h-9 rounded-md border border-input bg-background px-2 text-sm"><option value="veg">Veg</option><option value="egg">Egg</option><option value="nonveg">Non-veg</option></select></div><div className="flex items-center justify-between rounded-xl border p-3"><Label>Active</Label><Switch checked={draft.isAvailable} onCheckedChange={(checked) => setDraft((current) => ({ ...current, isAvailable: checked }))} /></div></div>
+            <div className="flex items-center justify-between rounded-xl border p-3"><Label htmlFor="item-recommended">Certified banger (highly recommended)</Label><Switch id="item-recommended" checked={draft.recommended} onCheckedChange={(checked) => setDraft((current) => ({ ...current, recommended: checked }))} /></div>
             <VariantsEditor
               drafts={variantDrafts}
               onChange={setVariantDrafts}

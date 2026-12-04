@@ -195,6 +195,7 @@ export type Database = {
           diet: string
           id: string
           is_available: boolean
+          is_recommended: boolean
           is_veg: boolean
           name: string
           price: number
@@ -206,6 +207,7 @@ export type Database = {
           diet: string
           id?: string
           is_available?: boolean
+          is_recommended?: boolean
           is_veg?: boolean
           name: string
           price?: number
@@ -216,6 +218,7 @@ export type Database = {
           diet?: string
           id?: string
           is_available?: boolean
+          is_recommended?: boolean
           is_veg?: boolean
           name?: string
           price?: number

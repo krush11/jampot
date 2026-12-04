@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react';
 import { MenuItem as MenuItemType } from '@/data/menuData';
 import { useCart } from '@/context/CartContext';
+import { ChefHat } from 'lucide-react';
 import VegMark from '@/components/VegMark';
 import CustomiseDialog from '@/components/CustomiseDialog';
 import { itemDiets } from '@/lib/diet';
@@ -91,6 +92,14 @@ const MenuItem: React.FC<MenuItemProps> = memo(({ item, featured = false, canOrd
       >
         <div className="flex items-center gap-1.5">
           {diets.map((diet) => <VegMark key={diet} diet={diet} />)}
+          {item.recommended && (
+            <span
+              className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary"
+              title="Highly recommended"
+            >
+              <ChefHat className="h-3.5 w-3.5" aria-hidden /> Certified banger
+            </span>
+          )}
         </div>
 
         <div className="flex-1">

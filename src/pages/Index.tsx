@@ -179,6 +179,7 @@ const IndexContent: React.FC = () => {
           station: stationFor(item.category, loadedCategories),
           isVeg: item.is_veg,
           diet: toDiet(item.diet, item.is_veg),
+          recommended: item.is_recommended,
           // No price of its own and no options: sold at the printed price, at the counter.
           ...(Number(item.price) <= 0 && !variantsByItem.has(item.id) ? { priceLabel: "MRP", orderable: false } : {}),
           variants: variantsByItem.get(item.id),
@@ -273,8 +274,14 @@ const IndexContent: React.FC = () => {
 
   // A few crowd-pleasers for the "Chef's picks" row.
   const featuredItems = useMemo(() => {
+    // The printed menu's recommended dishes, one per category; the Bistro has none, so it uses favourites below.
+    const recommended: MenuItem[] = [];
+    for (const item of experienceItems) {
+      if (item.recommended && !recommended.some((other) => other.category === item.category)) recommended.push(item);
+      if (recommended.length === 4) return recommended;
+    }
     const prefs = ["affogato", "brownie with ice cream", "momo", "pasta", "maggi", "fries", "burger", "sandwich"];
-    const picked: MenuItem[] = [];
+    const picked: MenuItem[] = [...recommended];
     for (const kw of prefs) {
       const m = experienceItems.find((i) => i.name.toLowerCase().includes(kw) && !picked.includes(i));
       if (m) picked.push(m);

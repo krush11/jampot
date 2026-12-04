@@ -26,6 +26,9 @@ describe("printed menu", () => {
     expect(options("Salted Fries")).toEqual([["Small", 70, "veg"], ["Large", 120, "veg"]]);
     expect(itemDiets(find("Omelette"))).toEqual(["egg"]);
     expect(find("Cold Drink")).toMatchObject({ priceLabel: "MRP", orderable: false });
+    expect(menuItems.filter((item) => item.recommended)).toHaveLength(23);
+    expect(find("Chilli Chicken").recommended).toBe(true);
+    expect(find("Chow Mein").recommended).toBeUndefined();
   });
 
   it("is the same menu as the database script and the seed", () => {

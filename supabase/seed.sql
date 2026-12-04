@@ -197,6 +197,33 @@ insert into public.menu_item_addons (id, menu_item_id, name, price, is_veg, sort
   ('07d5751b-c14b-549e-b93d-22b5b0dcf07c', '00000000-0000-4000-8000-000000000239', 'Extra Cheese', 20, true, 1),
   ('150c0e2d-88c6-5900-8858-6b488bcb2e2a', '00000000-0000-4000-8000-000000000240', 'Extra Cheese', 20, true, 1);
 
+-- Marked "Certified Bangers ~ Highly Recommended" on the printed menu.
+update public.menu_items set is_recommended = true where name in (
+  'Cheesy Peri Peri Fries',
+  'Honey Chilli Fries',
+  'Crispy Corn',
+  'EV Chicken Popcorn',
+  'Chilli Oil Maggi',
+  'Wai Wai Bhel',
+  'Egg Bhurji + Toast',
+  'Stuffed Garlic Bread',
+  'Pink Sauce Pasta',
+  'Pesto Pasta',
+  'Schezwan Chow Mein',
+  'Garlic Fried Rice',
+  'Chilli Paneer',
+  'Chilli Chicken',
+  'Kurkure Momos',
+  'Chilli Pan Fried Momos',
+  'HRSC Special Momos',
+  'All-Nighter Coffee',
+  'Nimbu Pani/Soda',
+  'Peach Iced Tea',
+  'Masala Coke',
+  'Haldi Doodh',
+  'Cheese Burger'
+);
+
 -- delivery_settings
 insert into public.delivery_settings select * from json_populate_recordset(null::public.delivery_settings, '[{"id": "6f507f54-efea-4908-a9ce-8e67c7daabd0", "is_open": true, "updated_at": "2026-10-22T14:09:37.290615+00:00", "dine_in_only": false, "admin_override": false}]');
 
